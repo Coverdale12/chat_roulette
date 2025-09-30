@@ -1,0 +1,61 @@
+@use "sass/abstracts/abstracts"as *;
+
+$dark-col-blue: adjusten($col-blue, -10%);
+
+@mixin reset-for-button() {
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none; 
+  border: none;
+  transition-duration: $transition-duration-button;
+}
+
+.button {
+  @include reset-for-button();
+  @include flexible($just-cont: center);
+  width: fit-content;
+  font-size: 1.8rem;
+  color: $col-light;
+  background-color: $col-blue;
+  padding: 0.4rem 1.8rem;
+  border-radius: 0.8rem;
+  font-weight: 700;
+
+  @include hoverEffect(background-color, $dark-col-blue);
+
+  &[disabled=""] {
+    filter: grayscale(1);
+    pointer-events: none;
+  }
+
+  &--uppercase {
+    text-transform: uppercase;
+  }
+
+  &--transparent {
+    background-color: transparent;
+    padding: 0.37rem 1.5rem;
+    color: $col-blue;
+    border: 0.2em solid $col-blue;
+
+    @include hoverEffect(background-color, transparent);
+    @include hoverEffect(color, $dark-col-blue);
+    @include hoverEffect(border-color, $dark-col-blue);
+  }
+
+  &--warning {
+    background-color: $col-red;
+    @include hoverEffect(background-color, adjusten($col-red, -10%));
+  }
+
+
+  &--full {
+    width: 100%;
+  }
+
+  @for $i from 0 through 10 {
+    &--size-#{$i} {
+      font-size: #{1 + $i * 0.2}rem;
+    }
+  } 
+}

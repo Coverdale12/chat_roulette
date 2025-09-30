@@ -1,0 +1,21 @@
+@use "sass/abstracts/abstracts"as *;
+
+.header {
+  color: $col-light;
+  background-color: $col-blue-dark;
+  padding: rhythm(1.5);
+  font-size: rem(1rem);
+  @include flexible($just-cont: space-between);
+
+  &__wrapper {
+    color: $col-light;
+    margin-inline: 0.5rem;
+  }
+
+  &__logo {
+    color: $col-light;
+    text-decoration: none;
+    font-size: 2rem;
+    font-family: $font-family-base;
+  }
+}

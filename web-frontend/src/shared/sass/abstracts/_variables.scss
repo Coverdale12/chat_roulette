@@ -1,0 +1,36 @@
+@use "./functions.scss"as * ;
+
+// Файл для хранения scss переменных
+
+$font-family-base: Arial, Helvetica, sans-serif;
+
+//animations
+$transition-duration-button: 0.2s;
+$transition-duration-button-slow: 0.3s;
+
+// colors 
+
+
+$col-light: #ffffff;
+
+
+
+$col-blue: #0051ff;
+$col-blue-dark: #002e91;
+
+$col-red: #FA2424;
+
+
+
+$col-yellow: #ffc400;
+
+$col-green: #00ad00;
+
+
+$col-dark: #1b1b1b;
+
+$random-color: random-color();
+
+// media-queries
+
+//layout

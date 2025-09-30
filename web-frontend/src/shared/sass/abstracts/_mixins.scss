@@ -1,0 +1,100 @@
+// Глобальные миксины которые переиспользуются во всех проектах
+// Автор: coverdale
+
+// миксин для flex-layout свойств
+@mixin flexible ($fl-dir: false, $just-cont: false, $al-items: false, $wr: false) {
+  display: flex;
+
+  @if $fl-dir !=false {
+    flex-direction: $fl-dir;
+  }
+
+  @if $just-cont !=false {
+    justify-content: $just-cont;
+  }
+
+  @if $al-items !=false {
+    align-items: $al-items;
+  }
+
+  @if $wr !=false {
+    flex-wrap: $wr;
+  }
+}
+
+// миксин на создание круга
+@mixin circle($size) {
+  border-radius: 50%;
+  width: #{$size};
+  height: #{$size};
+}
+
+// миксин для улучшения работы hover эффектов на всех устройствах
+@mixin hoverEffect($param, $args, $pseudo: false) {
+  @if $pseudo==false {
+    @media (hover: hover) {
+      &:hover {
+        #{$param}: $args;
+      }
+    }
+
+    @media (hover: none) {
+      &:active {
+        #{$param}: $args;
+      }
+    }
+  }
+
+  @else {
+    @media (hover: hover) {
+      &:hover {
+        &::#{$pseudo} {
+          #{$param}: $args;
+        }
+      }
+    }
+
+    @media (hover: none) {
+      &:active {
+        &::#{$pseudo} {
+          #{$param}: $args;
+        }
+      }
+    }
+  }
+
+}
+
+// Миксин для размера элемента(Подходит для создания квадратов)
+@mixin size($size) {
+  width: $size;
+  height: $size;
+}
+
+// Миксин решающий проблему с рутиной директивы font-face
+/*  
+  @include font-source(
+  "Roboto", 
+  "random/path/font.ttf",
+  700,
+  normal,
+  ("woff2", "woff"))
+*/
+@mixin font-source(
+  $name,
+  $path,
+  $weight: normal,
+  $style: normal,
+  $formats: ("woff2", "woff"),
+  $local: null) {
+  @font-face {
+    font-family: $name;
+    font-weight: $weight;
+    font-style: $style;
+    src: if($local, local("#{$local}"), null),
+    url("#{$path}.woff2") format('woff2') if(index($formats, "woff2")),
+    url("#{$path}.woff") format('woff') if(index($formats, "woff")),
+    url("#{$path}.ttf") format('ttf') if(index($formats, "ttf"));
+    font-display: swap;
+  }
+}

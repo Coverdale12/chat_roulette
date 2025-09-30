@@ -14,7 +14,17 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-
+    "baseUrl": "src",
+    "paths": {
+      "entities/*": ["entities/*"],
+      "pages/*": ["pages/*"],
+      "widgets/*": ["widgets/*"],
+      "features/*": ["features/*"],
+      "processes/*": ["processes/*"],
+      "shared/*": ["shared/*"],
+      "app/*": ["app/*"],
+      "sass/*": ["shared/sass/*"]
+    },
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,

@@ -1,0 +1,19 @@
+@use "sass/abstracts/abstracts"as *;
+
+html{
+  font-family: $font-family-base;
+}
+
+body{
+  height: 100%;
+}
+
+#root{
+  @include flexible(column);
+  height: 100%;
+}
+main{
+  @include flexible(column);
+  width: 100%;
+  height: 100%;
+}
