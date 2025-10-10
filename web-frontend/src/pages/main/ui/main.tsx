@@ -1,14 +1,11 @@
-import Header from "widgets/header"
-import s from "./main.module.scss"
+import Menu from "widgets/menu"
+
 
 export default function MainPage() {
 
   return (
     <>
-      <Header />
-      <main className={s.content}>
-        
-      </main>
+      <Menu />
     </>
   )
 }

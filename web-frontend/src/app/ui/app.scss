@@ -8,6 +8,16 @@ body{
   height: 100%;
 }
 
+.container{
+  max-width: 1240px;
+  padding-inline: 1rem;
+  margin-inline: auto;
+}
+
+.content{
+  padding-inline: 1rem;
+}
+
 #root{
   @include flexible(column);
   height: 100%;

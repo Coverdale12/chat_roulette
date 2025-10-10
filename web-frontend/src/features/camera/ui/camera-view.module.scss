@@ -1,0 +1,42 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+
+.camera {
+  @mixin video-params {
+    width: 100%;
+    max-height: 30rem;
+    background-color: $col-dark;
+    transition-duration: 0.4s;
+  }
+
+  &__video {
+    @include video-params();
+
+    &--stop {
+      @include video-params();
+      filter: blur(5px);
+    }
+  }
+
+  &__container {
+    display: flex;
+    position: relative;
+  }
+
+  &__stop {
+    @include flexible($just-cont: center, $al-items: center);
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transition-duration: 0.4s;
+    background-color: $col-dark;
+    opacity: 0.5;
+    font-size: 2rem;
+    color: $col-light;
+  }
+
+  &__controls {
+    @include flexible();
+  }
+}

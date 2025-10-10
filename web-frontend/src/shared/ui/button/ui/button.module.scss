@@ -16,10 +16,11 @@ $dark-col-blue: adjusten($col-blue, -10%);
   width: fit-content;
   font-size: 1.8rem;
   color: $col-light;
-  background-color: $col-blue;
+  background-color: $col-blue-dark;
   padding: 0.4rem 1.8rem;
   border-radius: 0.8rem;
   font-weight: 700;
+  text-align: center;
 
   @include hoverEffect(background-color, $dark-col-blue);
 
@@ -35,8 +36,8 @@ $dark-col-blue: adjusten($col-blue, -10%);
   &--transparent {
     background-color: transparent;
     padding: 0.37rem 1.5rem;
-    color: $col-blue;
-    border: 0.2em solid $col-blue;
+    color: $col-blue-dark;
+    border: 0.2em solid $col-blue-dark;
 
     @include hoverEffect(background-color, transparent);
     @include hoverEffect(color, $dark-col-blue);

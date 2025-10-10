@@ -1,6 +1,6 @@
 import s from "./button.module.scss"
 import {Link} from "react-router"
-import {ButtonProps} from "../types/buttonProps";
+import type { ButtonProps } from "../types/buttonProps";
 import useCssClass from "shared/hooks/useCssClass";
 
 function Button({
