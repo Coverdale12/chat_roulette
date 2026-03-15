@@ -3,6 +3,14 @@
 
 
 .camera {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media screen and (width < rem(1000px)){
+    grid-template-columns: 1fr;
+  }
+
   @mixin video-params {
     width: 100%;
     max-height: 30rem;
@@ -34,9 +42,12 @@
     opacity: 0.5;
     font-size: 2rem;
     color: $col-light;
+    text-align: center;
   }
 
   &__controls {
     @include flexible();
+    margin-top: 0.5rem;
+    column-gap: 1rem;
   }
 }

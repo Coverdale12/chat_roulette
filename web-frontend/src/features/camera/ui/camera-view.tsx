@@ -5,10 +5,9 @@ import s from "./camera-view.module.scss"
 
 interface CameraViewProps {
   onCapture?: (photo: string) => void;
-  className?: string;
 }
 
-const CameraView = ({ className }: CameraViewProps) => {
+const CameraView = ({ }: CameraViewProps) => {
   const {
     stream,
     error,
@@ -20,9 +19,7 @@ const CameraView = ({ className }: CameraViewProps) => {
 
 
   return (
-    <div className={className}>
-      {error && <div className="error">Не удалось получить доступ к камере или камера недоступна!</div>}
-
+    <div className={s.camera}>
       <div className={s.camera__container}>
         <video
           ref={videoRef}
@@ -33,8 +30,18 @@ const CameraView = ({ className }: CameraViewProps) => {
         {!isVideo && <div className={s.camera__stop}>
           Вы отключили видео
         </div> }
+        {error && <div className="error">Не удалось получить доступ к камере или камера недоступна!</div>}
       </div>
-
+      <div className={s.camera__container}>
+        <video
+          autoPlay
+          muted
+          className={s["camera__video--stop"]}
+        />
+        {<div className={s.camera__stop}>
+          Собеседник отключил камеру
+        </div> }
+      </div>
 
       <div className={s.camera__controls}>
         <Button onClick={startCamera} disabled={stream?.active}>
