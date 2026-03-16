@@ -1,9 +1,11 @@
 import Chat from "features/chat"
+import { SocketProvider } from "shared/hooks/useSocket/context/SocketContext"
+
 
 export default function ChatPage() {
   return (
-    <>
+    <SocketProvider>
       <Chat />
-    </>
+    </SocketProvider>
   )
 }
