@@ -9,6 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
+  const [isLocalStream, setLocalStream] = useState<boolean>(false);
+
 
   const {
     stream,
@@ -23,7 +25,6 @@ const CameraView = () => {
 
   const {
     remoteStream,
-    connectionState,
     iceConnectionState,
     createOffer,
     handleSignal,
@@ -36,9 +37,17 @@ const CameraView = () => {
     socket: socket
   });
 
+  useEffect(() => {
+    if (!stream) {
+      setLocalStream(true);
+    } else
+      setLocalStream(false);
+    console.log(isLocalStream)
+  }, [stream])
+
   // // Устанавливаем remoteStream в видео элемент
   // useEffect(() => {
-  //   if (remoteVideoRef.current && remoteStream) {
+  //   if (уremoteVideoRef.current && remoteStream) {
   //     console.log('🎥 Setting remote stream');
   //     remoteVideoRef.current.srcObject = remoteStream;
   //   }
@@ -49,7 +58,6 @@ const CameraView = () => {
     if (!socket) return;
 
     socket.on('waiting', () => {
-      console.log('⏳ Waiting for partner');
       setStatus('waiting');
     });
 
@@ -57,11 +65,23 @@ const CameraView = () => {
       console.log('🎉 Chat started! Partner ID:', partnerId);
       setStatus('connected');
 
-      if (partnerId) {
+      if (partnerId && socket?.id) {
         setPartner(partnerId);
-        setTimeout(() => {
-          createOffer();
-        }, 100);
+
+        // 👇 ОПРЕДЕЛЯЕМ КТО СОЗДАЁТ OFFER
+        const iShouldCreateOffer = socket.id < partnerId;
+
+        console.log(`🎲 My ID: ${socket.id}, Partner: ${partnerId}`);
+        console.log(`🎲 Should create offer: ${iShouldCreateOffer}`);
+
+        if (iShouldCreateOffer) {
+          // Небольшая задержка чтобы partner успел установиться
+          setTimeout(() => {
+            createOffer();
+          }, 100);
+        } else {
+          console.log('⏳ Waiting for partner to create offer...');
+        }
       }
     });
 
@@ -102,8 +122,6 @@ const CameraView = () => {
     setStatus('idle');
   }, [socket, closeConnection]);
 
-
-
   const handleStartCamera = useCallback(async () => {
     await startCamera(); // включаем камеру
 
@@ -112,11 +130,13 @@ const CameraView = () => {
     if (stream && status === 'connected') {
       console.log('🎥 Camera started mid-call, adding stream to peer');
       addLocalStream(stream);
+
     }
   }, [startCamera, stream, status, addLocalStream]); // 👈 зависимости
+
   return (
     <div className={s.camera}>
-      {/* Отладочная панель */}
+      {/* Отладочная панель
       <div style={{
         position: 'fixed',
         top: 10,
@@ -136,7 +156,7 @@ const CameraView = () => {
         <div>Remote: {remoteStream ? '✅' : '❌'}</div>
         <div>ICE: {iceConnectionState}</div>
         {error && <div style={{ color: 'red' }}>{error}</div>}
-      </div>
+      </div> */}
 
       <div className={s.camera__container}>
         <video
@@ -154,7 +174,7 @@ const CameraView = () => {
         {!stream && (
           <div className={s.camera__stop}>
             Камера выключена<br />
-            <span style={{ fontSize: '12px' }}>Нажмите "Включить камеру" для видео</span>
+            <span className={s["camera__stop--span"]}>Нажмите "Включить камеру" для видео</span>
           </div>
         )}
       </div>
@@ -200,12 +220,7 @@ const CameraView = () => {
         </Button>
       </div>
 
-      {/* Подсказка */}
-      {!stream && status !== 'connected' && (
-        <div className={s.hint}>
-          💡 Вы можете искать собеседника без камеры, но для видео нужно будет включить камеру после соединения
-        </div>
-      )}
+
     </div>
   );
 };

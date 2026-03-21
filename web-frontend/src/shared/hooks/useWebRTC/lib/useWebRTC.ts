@@ -32,11 +32,19 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     ]
   };
 
-  const setPartner = useCallback((partnerId: string | null) => {
+
+
+  // 👇 Обновите setPartner для сохранения myId
+  const setPartner = useCallback((partnerId: string | null, myId?: string) => {
     console.log('👥 Setting partner:', partnerId);
-    currentPartnerRef.current = partnerId
     setCurrentPartner(partnerId);
-  }, []);
+    currentPartnerRef.current = partnerId;
+
+    if (myId && socket?.id) {
+      // Сохраняем свой ID для определения роли
+      currentPartnerRef.current = partnerId;
+    }
+  }, [socket]);
 
   const createPeerConnection = useCallback(() => {
     // Убираем проверку на localStream, так как он может быть null (без камеры)
@@ -218,32 +226,32 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
   const addLocalStream = useCallback((stream: MediaStream) => {
     const pc = peerConnectionRef.current;
-  const partner = currentPartnerRef.current; // 👈 Используем ref
-  
-  if (!pc || !stream || !partner) {
-    console.warn('⚠️ Cannot add stream: no PC, stream or partner');
-    return;
-  }
-  
-  stream.getTracks().forEach(track => {
-    console.log(`➕ Adding ${track.kind} track dynamically`);
-    pc.addTrack(track, stream);
-  });
-  
-  if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
-    console.log('🔄 Connection active, renegotiating...');
-    pc.createOffer()
-      .then(offer => pc.setLocalDescription(offer))
-      .then(() => {
-        if (socket) {
-          socket.emit('signal', {
-            to: partner, // 👈 Используем ref
-            signal: { type: 'offer', sdp: pc.localDescription }
-          });
-        }
-      })
-      .catch(err => console.error('❌ Renegotiation error:', err));
-  }
+    const partner = currentPartnerRef.current; // 👈 Используем ref
+
+    if (!pc || !stream || !partner) {
+      console.warn('⚠️ Cannot add stream: no PC, stream or partner');
+      return;
+    }
+
+    stream.getTracks().forEach(track => {
+      console.log(`➕ Adding ${track.kind} track dynamically`);
+      pc.addTrack(track, stream);
+    });
+
+    if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
+      console.log('🔄 Connection active, renegotiating...');
+      pc.createOffer()
+        .then(offer => pc.setLocalDescription(offer))
+        .then(() => {
+          if (socket) {
+            socket.emit('signal', {
+              to: partner, // 👈 Используем ref
+              signal: { type: 'offer', sdp: pc.localDescription }
+            });
+          }
+        })
+        .catch(err => console.error('❌ Renegotiation error:', err));
+    }
   }, []);
 
   useEffect(() => {

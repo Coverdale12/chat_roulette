@@ -57,6 +57,10 @@ $dark-col-blue: adjusten($col-blue, -10%);
   @for $i from 0 through 10 {
     &--size-#{$i} {
       font-size: #{1 + $i * 0.2}rem;
+      @media screen and (width < 500px) {
+        font-size: #{1 + $i * 0.15}rem;
+      }
     }
   } 
+  
 }
