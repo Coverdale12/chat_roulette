@@ -25,6 +25,7 @@ const CameraView = () => {
 
   const {
     remoteStream,
+    replaceLocalStream,
     iceConnectionState,
     createOffer,
     handleSignal,
@@ -44,6 +45,8 @@ const CameraView = () => {
       setLocalStream(false);
     console.log(isLocalStream)
   }, [stream])
+
+
 
   // // Устанавливаем remoteStream в видео элемент
   // useEffect(() => {
@@ -114,25 +117,47 @@ const CameraView = () => {
     socket.emit('find-partner');
   }, [socket, connected]); // Убираем stream из зависимостей
 
-  const leaveChat = useCallback(() => {
+  const leaveChat = useCallback((leave = false) => {
+
     if (!socket) return;
+
+    
 
     socket.emit('leave-chat');
     closeConnection();
     setStatus('idle');
+    if(!leave) findPartner()
   }, [socket, closeConnection]);
 
   const handleStartCamera = useCallback(async () => {
     await startCamera(); // включаем камеру
 
-    // 🎯 КЛЮЧЕВОЙ МОМЕНТ:
-    // Если камера включена И уже есть соединение с партнёром — добавляем стрим
-    if (stream && status === 'connected') {
-      console.log('🎥 Camera started mid-call, adding stream to peer');
-      addLocalStream(stream);
-
+    // // 🎯 КЛЮЧЕВОЙ МОМЕНТ:
+    // // Если камера включена И уже есть соединение с партнёром — добавляем стрим
+    // if (stream && status === 'connected') {
+    //   console.log('🎥 Camera started mid-call, adding stream to peer');
+    //   addLocalStream(stream);
+    // }
+    // 👇 Если уже в чате — заменяем стрим в PeerConnection
+    if (status === 'connected' && stream) {
+      console.log('  🔄 In active call, replacing stream');
+      // Небольшая задержка для обновления stream в useCamera
+      setTimeout(() => {
+        replaceLocalStream(stream);
+      }, 200);
     }
-  }, [startCamera, stream, status, addLocalStream]); // 👈 зависимости
+  }, [startCamera, stream, status, replaceLocalStream]); // 👈 зависимости
+
+  const handleStopCamera = useCallback(() => {
+    console.log('🛑 Stopping camera...');
+    stopCamera();
+
+    // 👇 Если в чате — удаляем треки из PeerConnection
+    if (status === 'connected') {
+      console.log('  🔄 In active call, removing stream');
+      replaceLocalStream(null); // null = удалить все треки
+    }
+  }, [stopCamera, status, replaceLocalStream]);
 
   return (
     <div className={s.camera}>
@@ -198,7 +223,7 @@ const CameraView = () => {
         <Button onClick={handleStartCamera} disabled={!!stream}>
           📷 Включить камеру
         </Button>
-        <Button onClick={stopCamera} disabled={!stream}>
+        <Button onClick={handleStopCamera} disabled={!stream}>
           ⛔ Выключить камеру
         </Button>
       </div>
@@ -213,7 +238,7 @@ const CameraView = () => {
               status === 'connected' ? '🎥 В чате' : '👤 Найти собеседника'}
         </Button>
         <Button
-          onClick={leaveChat}
+          onClick={() => leaveChat(true)}
           disabled={status !== 'connected'}
         >
           🚪 Завершить

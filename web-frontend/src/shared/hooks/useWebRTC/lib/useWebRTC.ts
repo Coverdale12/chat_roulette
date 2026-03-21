@@ -33,6 +33,57 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   };
 
 
+  // 👇 НОВАЯ ФУНКЦИЯ для замены стрима
+  const replaceLocalStream = useCallback((newStream: MediaStream | null) => {
+    const pc = peerConnectionRef.current;
+    if (!pc) {
+      console.warn('⚠️ No peer connection for stream replacement');
+      return;
+    }
+
+    console.log('🔄 Replacing local stream...');
+
+    // 1. Удаляем ВСЕ существующие треки
+    const senders = pc.getSenders();
+    senders.forEach(sender => {
+      if (sender.track) {
+        console.log(`  🗑️ Removing ${sender.track.kind} track`);
+        pc.removeTrack(sender);
+      }
+    });
+
+    // 2. Добавляем новые треки (если есть)
+    if (newStream) {
+      newStream.getTracks().forEach(track => {
+        console.log(`  ➕ Adding new ${track.kind} track`);
+        pc.addTrack(track, newStream);
+      });
+    }
+
+    // 3. Делаем renegotiation ТОЛЬКО если соединение активно
+    if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
+      console.log('  🔄 Connection active, renegotiating...');
+
+      pc.createOffer()
+        .then(offer => pc.setLocalDescription(offer))
+        .then(() => {
+          if (socket && currentPartnerRef.current) {
+            socket.emit('signal', {
+              to: currentPartnerRef.current,
+              signal: { type: 'offer', sdp: pc.localDescription }
+            });
+            console.log('  📡 Renegotiation offer sent');
+          }
+        })
+        .catch(err => {
+          console.error('❌ Renegotiation error:', err);
+          // Откатываем при ошибке
+          pc.setLocalDescription({ type: 'rollback' });
+        });
+    } else {
+      console.log('  ⏳ Connection not active, skipping renegotiation');
+    }
+  }, [socket]); // 👈 Только socket в зависимостях
 
   // 👇 Обновите setPartner для сохранения myId
   const setPartner = useCallback((partnerId: string | null, myId?: string) => {
@@ -226,32 +277,19 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
   const addLocalStream = useCallback((stream: MediaStream) => {
     const pc = peerConnectionRef.current;
-    const partner = currentPartnerRef.current; // 👈 Используем ref
+    if (!pc || !stream) return;
 
-    if (!pc || !stream || !partner) {
-      console.warn('⚠️ Cannot add stream: no PC, stream or partner');
+    // Проверяем, есть ли уже треки
+    const existingSenders = pc.getSenders();
+    if (existingSenders.length > 0) {
+      console.log('  ⚠️ Stream already exists, using replace instead');
+      replaceLocalStream(stream);
       return;
     }
 
     stream.getTracks().forEach(track => {
-      console.log(`➕ Adding ${track.kind} track dynamically`);
       pc.addTrack(track, stream);
     });
-
-    if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
-      console.log('🔄 Connection active, renegotiating...');
-      pc.createOffer()
-        .then(offer => pc.setLocalDescription(offer))
-        .then(() => {
-          if (socket) {
-            socket.emit('signal', {
-              to: partner, // 👈 Используем ref
-              signal: { type: 'offer', sdp: pc.localDescription }
-            });
-          }
-        })
-        .catch(err => console.error('❌ Renegotiation error:', err));
-    }
   }, []);
 
   useEffect(() => {
@@ -260,7 +298,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
         peerConnectionRef.current.close();
       }
     };
-  }, []);
+  }, [replaceLocalStream]);
 
   return {
     remoteStream,
@@ -270,7 +308,8 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     handleSignal,
     closeConnection,
     setPartner,
-    addLocalStream
+    addLocalStream,
+    replaceLocalStream
   };
 };
 
