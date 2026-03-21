@@ -1,13 +1,15 @@
+// components/CameraView.tsx
 import { useCamera } from '../model/use-camera';
 import Button from 'shared/ui/button';
-import s from "./camera-view.module.scss"
+import s from "./camera-view.module.scss";
+import useWebRTC from 'shared/hooks/useWebRTC';
+import { useSocket } from 'shared/hooks/useSocket';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+const CameraView = () => {
+  const [status, setStatus] = useState("idle");
+  const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
 
-interface CameraViewProps {
-  onCapture?: (photo: string) => void;
-}
-
-const CameraView = ({ }: CameraViewProps) => {
   const {
     stream,
     error,
@@ -17,42 +19,195 @@ const CameraView = ({ }: CameraViewProps) => {
     isVideo
   } = useCamera();
 
+  const { socket, connected } = useSocket();
 
+  const {
+    remoteStream,
+    connectionState,
+    iceConnectionState,
+    createOffer,
+    handleSignal,
+    closeConnection,
+    addLocalStream,
+    setPartner
+  } = useWebRTC({
+    localStream: stream,
+    remoteVideoRef: remoteVideoRef,
+    socket: socket
+  });
+
+  // // Устанавливаем remoteStream в видео элемент
+  // useEffect(() => {
+  //   if (remoteVideoRef.current && remoteStream) {
+  //     console.log('🎥 Setting remote stream');
+  //     remoteVideoRef.current.srcObject = remoteStream;
+  //   }
+  // }, [remoteStream]);
+
+  // Socket события
+  useEffect(() => {
+    if (!socket) return;
+
+    socket.on('waiting', () => {
+      console.log('⏳ Waiting for partner');
+      setStatus('waiting');
+    });
+
+    socket.on('chat-started', ({ roomId, partnerId }) => {
+      console.log('🎉 Chat started! Partner ID:', partnerId);
+      setStatus('connected');
+
+      if (partnerId) {
+        setPartner(partnerId);
+        setTimeout(() => {
+          createOffer();
+        }, 100);
+      }
+    });
+
+    socket.on('signal', async ({ from, signal }) => {
+      console.log(`📡 Signal from ${from}, type: ${signal.type}`);
+      await handleSignal(from, signal);
+    });
+
+    socket.on('partner-left', () => {
+      console.log('👋 Partner left');
+      setStatus('idle');
+      closeConnection();
+    });
+
+    return () => {
+      socket.off('waiting');
+      socket.off('chat-started');
+      socket.off('signal');
+      socket.off('partner-left');
+    };
+  }, [socket, createOffer, handleSignal, closeConnection, setPartner]);
+
+  const findPartner = useCallback(() => {
+    if (!socket || !connected) return;
+
+    // Убираем проверку на stream
+    // Можно искать собеседника даже без камеры
+
+    setStatus('searching');
+    socket.emit('find-partner');
+  }, [socket, connected]); // Убираем stream из зависимостей
+
+  const leaveChat = useCallback(() => {
+    if (!socket) return;
+
+    socket.emit('leave-chat');
+    closeConnection();
+    setStatus('idle');
+  }, [socket, closeConnection]);
+
+
+
+  const handleStartCamera = useCallback(async () => {
+    await startCamera(); // включаем камеру
+
+    // 🎯 КЛЮЧЕВОЙ МОМЕНТ:
+    // Если камера включена И уже есть соединение с партнёром — добавляем стрим
+    if (stream && status === 'connected') {
+      console.log('🎥 Camera started mid-call, adding stream to peer');
+      addLocalStream(stream);
+    }
+  }, [startCamera, stream, status, addLocalStream]); // 👈 зависимости
   return (
     <div className={s.camera}>
+      {/* Отладочная панель */}
+      <div style={{
+        position: 'fixed',
+        top: 10,
+        right: 10,
+        background: 'rgba(0,0,0,0.8)',
+        color: 'white',
+        padding: '10px',
+        borderRadius: '5px',
+        fontSize: '12px',
+        zIndex: 1000,
+        fontFamily: 'monospace'
+      }}>
+        <div>Статус: {status}</div>
+        <div>Сокет: {connected ? '✅' : '❌'}</div>
+        <div>Камера: {stream ? '✅' : '❌'}</div>
+        <div>Видео: {isVideo ? '🎥' : '⛔'}</div>
+        <div>Remote: {remoteStream ? '✅' : '❌'}</div>
+        <div>ICE: {iceConnectionState}</div>
+        {error && <div style={{ color: 'red' }}>{error}</div>}
+      </div>
+
       <div className={s.camera__container}>
         <video
           ref={videoRef}
           autoPlay
           muted
+          playsInline
           className={isVideo ? s.camera__video : s["camera__video--stop"]}
         />
-        {!isVideo && <div className={s.camera__stop}>
-          Вы отключили видео
-        </div> }
-        {error && <div className="error">Не удалось получить доступ к камере или камера недоступна!</div>}
+        {!isVideo && stream && (
+          <div className={s.camera__stop}>
+            🎤 Только аудио
+          </div>
+        )}
+        {!stream && (
+          <div className={s.camera__stop}>
+            Камера выключена<br />
+            <span style={{ fontSize: '12px' }}>Нажмите "Включить камеру" для видео</span>
+          </div>
+        )}
       </div>
+
       <div className={s.camera__container}>
         <video
+          ref={remoteVideoRef}
           autoPlay
           muted
-          className={s["camera__video--stop"]}
+          playsInline
+          className={s.camera__video}
         />
-        {<div className={s.camera__stop}>
-          Собеседник отключил камеру
-        </div> }
+        {!remoteStream && status === 'connected' && (
+          <div className={s.camera__stop}>
+            Ожидание собеседника...
+          </div>
+        )}
       </div>
 
       <div className={s.camera__controls}>
-        <Button onClick={startCamera} disabled={stream?.active}>
-          Включить камеру
+        <Button onClick={handleStartCamera} disabled={!!stream}>
+          📷 Включить камеру
         </Button>
-        <Button onClick={stopCamera} disabled={stream === null}>
-          Выключить камеру
+        <Button onClick={stopCamera} disabled={!stream}>
+          ⛔ Выключить камеру
         </Button>
       </div>
-    </div >
+
+      <div className={s.camera__controls}>
+        <Button
+          onClick={findPartner}
+          disabled={status === 'searching' || status === 'waiting' || status === 'connected'}
+        >
+          {status === 'searching' ? '🔍 Поиск...' :
+            status === 'waiting' ? '⏳ Ожидание...' :
+              status === 'connected' ? '🎥 В чате' : '👤 Найти собеседника'}
+        </Button>
+        <Button
+          onClick={leaveChat}
+          disabled={status !== 'connected'}
+        >
+          🚪 Завершить
+        </Button>
+      </div>
+
+      {/* Подсказка */}
+      {!stream && status !== 'connected' && (
+        <div className={s.hint}>
+          💡 Вы можете искать собеседника без камеры, но для видео нужно будет включить камеру после соединения
+        </div>
+      )}
+    </div>
   );
 };
 
-export default CameraView
+export default CameraView;

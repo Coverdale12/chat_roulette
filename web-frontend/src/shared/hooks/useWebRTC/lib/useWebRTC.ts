@@ -1,62 +1,111 @@
-import { useState, useCallback, useRef } from 'react';
-import { useSocket } from 'shared/hooks/useSocket';
-import { type useWebRTCProps } from '../types/useWebRTCProps';
-import { type Signal } from '../types/webrtc.types';
+// shared/hooks/useWebRTC.ts
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { Socket } from 'socket.io-client';
 
+interface SignalData {
+  type: 'offer' | 'answer' | 'candidate';
+  sdp?: RTCSessionDescriptionInit;
+  candidate?: RTCIceCandidateInit;
+}
 
-const useWebRTC = ({ localStream, remoteVideoRef }: useWebRTCProps) => {
-  const [remoteStream, setRemoteStream] = useState<null | MediaStream>(null);
+interface UseWebRTCProps {
+  localStream: MediaStream | null;
+  remoteVideoRef: React.RefObject<HTMLVideoElement>;
+  socket?: Socket | null;
+}
+
+const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
+  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [currentPartner, setCurrentPartner] = useState<string | null>(null);
+  const [connectionState, setConnectionState] = useState<string>('new');
+  const [iceConnectionState, setIceConnectionState] = useState<string>('new');
 
-  const peerConnectionRef = useRef<null | RTCPeerConnection>(null);
-  const { socket } = useSocket();
 
-  const configuration = {
+  const currentPartnerRef = useRef<string | null>(null);
+  const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
+
+  const configuration: RTCConfiguration = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
     ]
   };
 
+  const setPartner = useCallback((partnerId: string | null) => {
+    console.log('👥 Setting partner:', partnerId);
+    currentPartnerRef.current = partnerId
+    setCurrentPartner(partnerId);
+  }, []);
+
   const createPeerConnection = useCallback(() => {
+    // Убираем проверку на localStream, так как он может быть null (без камеры)
+    console.log('🔧 Creating new RTCPeerConnection');
+
     const pc = new RTCPeerConnection(configuration);
 
-    // Добавляем локальные треки
+    // Добавляем треки только если есть локальный стрим
     if (localStream) {
       localStream.getTracks().forEach(track => {
+        console.log(`  ➕ Adding ${track.kind} track`);
         pc.addTrack(track, localStream);
       });
+    } else {
+      console.log('  ⚠️ No local stream, creating empty peer connection');
     }
 
-    // Обработка удаленных треков
     pc.ontrack = (event) => {
+      console.log('🎯 ONTRACK EVENT FIRED!');
       const [stream] = event.streams;
-      setRemoteStream(stream);
-      if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = stream;
+      if (stream) {
+        console.log('  Remote stream received!');
+        setRemoteStream(stream);
+
+        // Безопасная установка в видео-элемент
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = stream;
+          // Принудительный play с обработкой ошибок
+          remoteVideoRef.current.play().catch(e => {
+            console.warn('⚠️ Autoplay prevented:', e);
+          });
+        }
       }
     };
 
     // Отправка ICE кандидатов
     pc.onicecandidate = (event) => {
-      if (event.candidate && currentPartner) {
-        // Если null то выход из функции
-        if (!socket) return
-
+      if (event.candidate && currentPartner && socket) {
+        console.log('🧊 Sending ICE candidate');
         socket.emit('signal', {
           to: currentPartner,
-          signal: { type: 'candidate', candidate: event.candidate }
+          signal: {
+            type: 'candidate',
+            candidate: event.candidate
+          }
         });
       }
     };
 
+    pc.oniceconnectionstatechange = () => {
+      console.log('🔌 ICE connection state:', pc.iceConnectionState);
+      setIceConnectionState(pc.iceConnectionState);
+    };
+
     pc.onconnectionstatechange = () => {
-      console.log('Connection state:', pc.connectionState);
-      if (pc.connectionState === 'disconnected' ||
-        pc.connectionState === 'failed' ||
-        pc.connectionState === 'closed') {
+      console.log('🔗 Connection state:', pc.connectionState);
+      setConnectionState(pc.connectionState);
+
+      if (pc.connectionState === 'connected') {
+        console.log('✅ Peer connection established!');
+      } else if (pc.connectionState === 'disconnected' ||
+        pc.connectionState === 'failed') {
+        console.log('❌ Peer connection lost');
         setRemoteStream(null);
       }
+    };
+
+    pc.onsignalingstatechange = () => {
+      console.log('📡 Signaling state:', pc.signalingState);
     };
 
     peerConnectionRef.current = pc;
@@ -64,68 +113,156 @@ const useWebRTC = ({ localStream, remoteVideoRef }: useWebRTCProps) => {
   }, [localStream, socket, currentPartner, remoteVideoRef]);
 
   const createOffer = useCallback(async () => {
-    try {
+    console.log('📞 Creating offer...');
 
-      const pc = peerConnectionRef.current || createPeerConnection();
+    const partner = currentPartnerRef.current
+    if (!partner) {
+      console.log('  ❌ Cannot create offer - no partner');
+      return;
+    }
+
+    if (!socket) {
+      console.log('  ❌ Cannot create offer - no socket');
+      return;
+    }
+
+    try {
+      let pc = peerConnectionRef.current;
+      if (!pc) {
+        pc = createPeerConnection();
+        if (!pc) return;
+      }
+
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
+      console.log('  Offer created and set');
 
-      if (!socket) return
+      socket.emit('signal', {
+        to: partner,
+        signal: { type: 'offer', sdp: pc.localDescription }
+      });
+      console.log('  Offer sent to partner');
 
-      if (currentPartner) {
-        socket.emit('signal', {
-          to: currentPartner,
-          signal: { type: 'offer', sdp: pc.localDescription }
-        });
-      }
     } catch (error) {
-      console.error('Error creating offer:', error);
+      console.error('❌ Error creating offer:', error);
     }
-  }, [createPeerConnection, socket, currentPartner]);
+  }, [createPeerConnection, socket]);
 
-  const handleSignal = useCallback(async (from: string, signal: Signal) => {
-    setCurrentPartner(from);
+  const handleSignal = useCallback(async (from: string, signal: SignalData) => {
+    console.log(`📨 Received signal from ${from}, type: ${signal.type}`);
+
+    const partner = currentPartnerRef.current
+    if (!partner) {
+      console.log(`  Setting partner to: ${from}`);
+      currentPartnerRef.current = from;
+      setCurrentPartner(from);
+    }
 
     try {
-      const pc = peerConnectionRef.current || createPeerConnection();
+      let pc = peerConnectionRef.current;
 
+      if (!pc) {
+        console.log('  Creating new peer connection');
+        pc = createPeerConnection();
+        if (!pc) return;
+      }
 
       if (signal.type === 'offer') {
-        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+        console.log('  Processing OFFER');
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
+
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
+        console.log('  Answer created and set');
 
-        if (!socket) return;
+        if (socket) {
+          socket.emit('signal', {
+            to: from,
+            signal: { type: 'answer', sdp: pc.localDescription }
+          });
+          console.log('  Answer sent');
+        }
 
-        socket.emit('signal', {
-          to: from,
-          signal: { type: 'answer', sdp: pc.localDescription }
-        });
       } else if (signal.type === 'answer') {
-        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+        console.log('  Processing ANSWER');
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
+        console.log('  Remote description set');
+
       } else if (signal.type === 'candidate' && signal.candidate) {
-        await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+        console.log('  Processing ICE CANDIDATE');
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+          console.log('  ICE candidate added');
+        } catch (err) {
+          console.error('  Error adding ICE candidate:', err);
+        }
       }
     } catch (error) {
-      console.error('Error handling signal:', error);
+      console.error('❌ Error handling signal:', error);
     }
   }, [createPeerConnection, socket]);
 
   const closeConnection = useCallback(() => {
+    console.log('🔚 Closing connection');
     if (peerConnectionRef.current) {
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
     }
     setRemoteStream(null);
     setCurrentPartner(null);
+
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = null;
+    }
+  }, [remoteVideoRef]);
+
+  const addLocalStream = useCallback((stream: MediaStream) => {
+    const pc = peerConnectionRef.current;
+  const partner = currentPartnerRef.current; // 👈 Используем ref
+  
+  if (!pc || !stream || !partner) {
+    console.warn('⚠️ Cannot add stream: no PC, stream or partner');
+    return;
+  }
+  
+  stream.getTracks().forEach(track => {
+    console.log(`➕ Adding ${track.kind} track dynamically`);
+    pc.addTrack(track, stream);
+  });
+  
+  if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
+    console.log('🔄 Connection active, renegotiating...');
+    pc.createOffer()
+      .then(offer => pc.setLocalDescription(offer))
+      .then(() => {
+        if (socket) {
+          socket.emit('signal', {
+            to: partner, // 👈 Используем ref
+            signal: { type: 'offer', sdp: pc.localDescription }
+          });
+        }
+      })
+      .catch(err => console.error('❌ Renegotiation error:', err));
+  }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (peerConnectionRef.current) {
+        peerConnectionRef.current.close();
+      }
+    };
   }, []);
 
   return {
-    peerConnection: peerConnectionRef.current,
     remoteStream,
+    connectionState,
+    iceConnectionState,
     createOffer,
     handleSignal,
-    closeConnection
+    closeConnection,
+    setPartner,
+    addLocalStream
   };
 };
 

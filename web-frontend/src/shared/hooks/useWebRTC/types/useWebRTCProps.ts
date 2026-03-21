@@ -1,4 +1,4 @@
 export type useWebRTCProps = {
-  localStream: MediaStream;
+  localStream: MediaStream | null;
   remoteVideoRef: React.RefObject<HTMLVideoElement | null>;
 }

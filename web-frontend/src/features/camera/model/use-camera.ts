@@ -5,7 +5,7 @@ export const useCamera = () => {
   const [error, setError] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isVideo, setIsVideo] = useState<boolean>(false)
+  const [isVideo, setIsVideo] = useState<boolean>(false);
 
   const startCamera = useCallback(async () => {
     try {
@@ -14,10 +14,9 @@ export const useCamera = () => {
         audio: true
       });
 
-
       setStream(mediaStream);
       setError(null);
-      setIsVideo(true)
+      setIsVideo(true);
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -26,13 +25,16 @@ export const useCamera = () => {
       setError('Не удалось получить доступ к камере');
       console.error('Camera error:', err);
     }
-  }, [stream]);
+  }, []);
 
   const stopCamera = useCallback(() => {
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
       setStream(null);
-      setIsVideo(false)
+      setIsVideo(false);
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
     }
   }, [stream]);
 
