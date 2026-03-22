@@ -134,7 +134,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     // Отправка ICE кандидатов
     pc.onicecandidate = (event) => {
       if (event.candidate && currentPartner && socket) {
-        console.log('🧊 Sending ICE candidate');
         socket.emit('signal', {
           to: currentPartner,
           signal: {
@@ -146,25 +145,23 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     };
 
     pc.oniceconnectionstatechange = () => {
-      console.log('🔌 ICE connection state:', pc.iceConnectionState);
       setIceConnectionState(pc.iceConnectionState);
     };
 
     pc.onconnectionstatechange = () => {
-      console.log('🔗 Connection state:', pc.connectionState);
       setConnectionState(pc.connectionState);
 
       if (pc.connectionState === 'connected') {
-        console.log('✅ Peer connection established!');
+
       } else if (pc.connectionState === 'disconnected' ||
         pc.connectionState === 'failed') {
-        console.log('❌ Peer connection lost');
+
         setRemoteStream(null);
       }
     };
 
     pc.onsignalingstatechange = () => {
-      console.log('📡 Signaling state:', pc.signalingState);
+
     };
 
     peerConnectionRef.current = pc;
@@ -172,16 +169,16 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [localStream, socket, currentPartner, remoteVideoRef]);
 
   const createOffer = useCallback(async () => {
-    console.log('📞 Creating offer...');
+
 
     const partner = currentPartnerRef.current
     if (!partner) {
-      console.log('  ❌ Cannot create offer - no partner');
+
       return;
     }
 
     if (!socket) {
-      console.log('  ❌ Cannot create offer - no socket');
+
       return;
     }
 
@@ -194,13 +191,13 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      console.log('  Offer created and set');
+
 
       socket.emit('signal', {
         to: partner,
         signal: { type: 'offer', sdp: pc.localDescription }
       });
-      console.log('  Offer sent to partner');
+
 
     } catch (error) {
       console.error('❌ Error creating offer:', error);
@@ -208,50 +205,45 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [createPeerConnection, socket]);
 
   const handleSignal = useCallback(async (from: string, signal: SignalData) => {
-    console.log(`📨 Received signal from ${from}, type: ${signal.type}`);
+
 
     const partner = currentPartnerRef.current
     if (!partner) {
-      console.log(`  Setting partner to: ${from}`);
+
       currentPartnerRef.current = from;
       setCurrentPartner(from);
     }
 
     try {
       let pc = peerConnectionRef.current;
-
       if (!pc) {
-        console.log('  Creating new peer connection');
         pc = createPeerConnection();
         if (!pc) return;
       }
 
       if (signal.type === 'offer') {
-        console.log('  Processing OFFER');
+
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
 
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
-        console.log('  Answer created and set');
 
         if (socket) {
           socket.emit('signal', {
             to: from,
             signal: { type: 'answer', sdp: pc.localDescription }
           });
-          console.log('  Answer sent');
+
         }
 
       } else if (signal.type === 'answer') {
-        console.log('  Processing ANSWER');
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
-        console.log('  Remote description set');
 
       } else if (signal.type === 'candidate' && signal.candidate) {
-        console.log('  Processing ICE CANDIDATE');
+        
         try {
           await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-          console.log('  ICE candidate added');
+         
         } catch (err) {
           console.error('  Error adding ICE candidate:', err);
         }
@@ -262,7 +254,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [createPeerConnection, socket]);
 
   const closeConnection = useCallback(() => {
-    console.log('🔚 Closing connection');
+    
     if (peerConnectionRef.current) {
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
@@ -282,7 +274,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     // Проверяем, есть ли уже треки
     const existingSenders = pc.getSenders();
     if (existingSenders.length > 0) {
-      console.log('  ⚠️ Stream already exists, using replace instead');
       replaceLocalStream(stream);
       return;
     }

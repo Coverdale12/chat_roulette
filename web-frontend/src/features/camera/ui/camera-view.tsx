@@ -26,11 +26,9 @@ const CameraView = () => {
   const {
     remoteStream,
     replaceLocalStream,
-    iceConnectionState,
     createOffer,
     handleSignal,
     closeConnection,
-    addLocalStream,
     setPartner
   } = useWebRTC({
     localStream: stream,
@@ -43,7 +41,6 @@ const CameraView = () => {
       setLocalStream(true);
     } else
       setLocalStream(false);
-    console.log(isLocalStream)
   }, [stream])
 
 
@@ -65,7 +62,7 @@ const CameraView = () => {
     });
 
     socket.on('chat-started', ({ roomId, partnerId }) => {
-      console.log('🎉 Chat started! Partner ID:', partnerId);
+     
       setStatus('connected');
 
       if (partnerId && socket?.id) {
@@ -74,8 +71,6 @@ const CameraView = () => {
         // 👇 ОПРЕДЕЛЯЕМ КТО СОЗДАЁТ OFFER
         const iShouldCreateOffer = socket.id < partnerId;
 
-        console.log(`🎲 My ID: ${socket.id}, Partner: ${partnerId}`);
-        console.log(`🎲 Should create offer: ${iShouldCreateOffer}`);
 
         if (iShouldCreateOffer) {
           // Небольшая задержка чтобы partner успел установиться
@@ -83,18 +78,17 @@ const CameraView = () => {
             createOffer();
           }, 100);
         } else {
-          console.log('⏳ Waiting for partner to create offer...');
+        
         }
       }
     });
 
     socket.on('signal', async ({ from, signal }) => {
-      console.log(`📡 Signal from ${from}, type: ${signal.type}`);
       await handleSignal(from, signal);
     });
 
     socket.on('partner-left', () => {
-      console.log('👋 Partner left');
+
       setStatus('idle');
       closeConnection();
     });
@@ -121,8 +115,6 @@ const CameraView = () => {
 
     if (!socket) return;
 
-    
-
     socket.emit('leave-chat');
     closeConnection();
     setStatus('idle');
@@ -140,7 +132,7 @@ const CameraView = () => {
     // }
     // 👇 Если уже в чате — заменяем стрим в PeerConnection
     if (status === 'connected' && stream) {
-      console.log('  🔄 In active call, replacing stream');
+      
       // Небольшая задержка для обновления stream в useCamera
       setTimeout(() => {
         replaceLocalStream(stream);
@@ -149,12 +141,12 @@ const CameraView = () => {
   }, [startCamera, stream, status, replaceLocalStream]); // 👈 зависимости
 
   const handleStopCamera = useCallback(() => {
-    console.log('🛑 Stopping camera...');
+    
     stopCamera();
 
     // 👇 Если в чате — удаляем треки из PeerConnection
     if (status === 'connected') {
-      console.log('  🔄 In active call, removing stream');
+      
       replaceLocalStream(null); // null = удалить все треки
     }
   }, [stopCamera, status, replaceLocalStream]);
