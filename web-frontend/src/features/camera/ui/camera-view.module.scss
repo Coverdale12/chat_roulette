@@ -9,6 +9,9 @@
 
   @media screen and (width < rem(890px)) {
     grid-template-columns: 1fr;
+    &__controls {
+      justify-content: center;
+    }
   }
 
   @mixin video-params {

@@ -5,11 +5,18 @@ import s from "./camera-view.module.scss";
 import useWebRTC from 'shared/hooks/useWebRTC';
 import { useSocket } from 'shared/hooks/useSocket';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ChatOverlay from 'features/textChat';
 
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
   const [isLocalStream, setLocalStream] = useState<boolean>(false);
+
+  const [chatData, setChatData] = useState<{
+    roomId: string | null;
+    partnerId: string | null;
+  }>({ roomId: null, partnerId: null });
+
 
 
   const {
@@ -22,6 +29,9 @@ const CameraView = () => {
   } = useCamera();
 
   const { socket, connected } = useSocket();
+
+  const myId = socket?.id || null; // 👈 Получаем свой ID
+
 
   const {
     remoteStream,
@@ -62,8 +72,10 @@ const CameraView = () => {
     });
 
     socket.on('chat-started', ({ roomId, partnerId }) => {
-     
+
       setStatus('connected');
+
+      setChatData({ roomId, partnerId });
 
       if (partnerId && socket?.id) {
         setPartner(partnerId);
@@ -78,7 +90,7 @@ const CameraView = () => {
             createOffer();
           }, 100);
         } else {
-        
+
         }
       }
     });
@@ -115,10 +127,12 @@ const CameraView = () => {
 
     if (!socket) return;
 
+    setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
+
     socket.emit('leave-chat');
     closeConnection();
     setStatus('idle');
-    if(!leave) findPartner()
+    if (!leave) findPartner()
   }, [socket, closeConnection]);
 
   const handleStartCamera = useCallback(async () => {
@@ -132,7 +146,7 @@ const CameraView = () => {
     // }
     // 👇 Если уже в чате — заменяем стрим в PeerConnection
     if (status === 'connected' && stream) {
-      
+
       // Небольшая задержка для обновления stream в useCamera
       setTimeout(() => {
         replaceLocalStream(stream);
@@ -141,12 +155,12 @@ const CameraView = () => {
   }, [startCamera, stream, status, replaceLocalStream]); // 👈 зависимости
 
   const handleStopCamera = useCallback(() => {
-    
+
     stopCamera();
 
     // 👇 Если в чате — удаляем треки из PeerConnection
     if (status === 'connected') {
-      
+
       replaceLocalStream(null); // null = удалить все треки
     }
   }, [stopCamera, status, replaceLocalStream]);
@@ -236,8 +250,14 @@ const CameraView = () => {
           🚪 Завершить
         </Button>
       </div>
-
-
+      <ChatOverlay
+        socket={socket}
+        roomId={chatData.roomId} // 👈 Можно добавить roomId в состояние если нужно
+        partnerId={chatData.partnerId} // 👈 Аналогично
+        myId={myId}
+        isVisible={true}
+        onClose={() => (false)}
+      />
     </div>
   );
 };
