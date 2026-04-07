@@ -13,13 +13,13 @@ interface ChatOverlayProps {
   onClose: () => void;
 }
 
-const ChatOverlay = ({ 
-  socket, roomId, partnerId, myId, 
-  isVisible, onClose 
+const ChatOverlay = ({
+  socket, roomId, partnerId, myId,
+  isVisible, onClose
 }: ChatOverlayProps) => {
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  
+
   const {
     messages,
     partnerTyping,
@@ -64,10 +64,7 @@ const ChatOverlay = ({
     <div className={s.chat}>
       {/* Заголовок */}
       <div className={s.chat__header}>
-        <h3>💬 Чат</h3>
-        <button onClick={onClose} className={s.chat__close}>
-          ✕
-        </button>
+        <h3>Чат с собеседником  💬</h3>
       </div>
 
       {/* Сообщения */}
@@ -78,21 +75,26 @@ const ChatOverlay = ({
           </div>
         ) : (
           messages.map((msg) => (
-            <div 
-              key={msg.id}>
-              <div className={s.chat__bubble}>
+            <div className={msg.from != myId ? s.chat__message : s["chat__message--you"] }>
+              <div className={msg.from != myId ? s.chat__bubble : s["chat__bubble--you"]} key={msg.id}>
                 <p>{msg.text}</p>
                 <span className={s.chat__time}>
                   {formatTime(msg.timestamp)}
                 </span>
               </div>
             </div>
+
           ))
         )}
-        
+        {/* <div className={s.chat__bubble}>
+              <p>asdsd</p>
+              <span className={s.chat__time}>
+                23:23
+              </span>
+            </div> */}
         {/* Индикатор "печатает" */}
         {partnerTyping && (
-          <div className={`${s.chat__message} ${s["chat__message--typing"]}`}>
+          <div className={`${s.chat__message}`}>
             <div className={s.chat__bubble}>
               <span className={s.chat__dots}>
                 <span></span><span></span><span></span>
@@ -100,7 +102,7 @@ const ChatOverlay = ({
             </div>
           </div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
 
@@ -118,10 +120,11 @@ const ChatOverlay = ({
           maxLength={500}
           disabled={!roomId}
         />
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           disabled={!input.trim() || !roomId}
-          className={s.chat__send}>
+          className={!input.trim() || !roomId ? s["chat__send--disabled"]
+            : s.chat__send }>
           ➤
         </button>
       </form>

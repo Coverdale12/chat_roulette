@@ -32,7 +32,7 @@ function Layout() {
       <Header />
       <main className="content">
         <Outlet />
-      </main>1
+      </main>
     </>
   )
 }

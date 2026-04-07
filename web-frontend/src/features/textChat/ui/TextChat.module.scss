@@ -1,8 +1,9 @@
-// components/chat-overlay.module.scss
+@use "sass/abstracts/abstracts"as *;
 
 .chat {
-  
+
   border-radius: 12px;
+  color: $col-dark;
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
@@ -16,23 +17,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    
+
     h3 {
       margin: 0;
-      font-size: 14px;
-      color: #fff;
+      font-size: rem(30px);
     }
   }
 
   &__close {
     background: none;
     border: none;
-    color: #888;
     font-size: 20px;
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 4px;
-    
+
     &:hover {
       color: #fff;
       background: rgba(255, 255, 255, 0.1);
@@ -40,8 +39,8 @@
   }
 
   &__messages {
-    flex: 1;
-    overflow-y: auto;
+    height: rem(400px);
+    overflow-y: scroll;
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -50,37 +49,66 @@
 
   &__empty {
     text-align: center;
-    color: #666;
     font-size: 13px;
     padding: 20px;
   }
 
-  &__message {
+
+  @mixin message {
     display: flex;
-    
+    width: 100%;
+  }
+
+  &__message {
+    @include message;
+
+    &--you {
+      @include message;
+      justify-content: right;
+    }
+
     &--own {
       justify-content: flex-end;
     }
-    
+
     &--typing {
       .chat__bubble {
         background: rgba(255, 255, 255, 0.1);
       }
     }
+
+  }
+
+  @mixin bubble {
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+    padding: 8px 12px;
+    color: $col-light;
+    font-weight: 600;
+    background: $col-blue-dark;
+    border-radius: 12px;
+    position: relative;
+    border: $col-dark 1px solid;
+
   }
 
   &__bubble {
-    max-width: 80%;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
-    position: relative;
-    
+    @include bubble;
+
+
+    &--you {
+      @include bubble;
+      align-items: end;
+      color: $col-dark;
+      background: $col-light;
+    }
+
     .chat__message--own & {
       background: #4f46e5;
       border-bottom-right-radius: 4px;
     }
-    
+
     &:not(.chat__message--own) & {
       border-bottom-left-radius: 4px;
     }
@@ -88,34 +116,40 @@
     p {
       margin: 0;
       font-size: 14px;
-      color: #fff;
       line-height: 1.4;
       word-break: break-word;
     }
   }
 
   &__time {
-    display: block;
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    width: 100%;
+    font-size: rem(14px);
     margin-top: 4px;
+    font-weight: 300;
     text-align: right;
   }
 
   &__dots {
     display: flex;
-    gap: 3px;
-    padding: 4px 0;
-    
+    gap: rem(3px);
+    padding: rem(4px) 0;
+    background: $col-blue-dark;
+
     span {
       width: 6px;
       height: 6px;
-      background: #888;
+      background: $col-light;
       border-radius: 50%;
       animation: bounce 1.4s infinite ease-in-out both;
-      
-      &:nth-child(1) { animation-delay: -0.32s; }
-      &:nth-child(2) { animation-delay: -0.16s; }
+
+      &:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+
+      &:nth-child(2) {
+        animation-delay: -0.16s;
+      }
     }
   }
 
@@ -124,60 +158,93 @@
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     gap: 8px;
-    
+
     input {
       flex: 1;
-      padding: 10px 14px;
+      padding: rem(10px) rem(14px);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 20px;
+      border-radius: rem(20px);
       background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-size: 14px;
+      font-size: rem(20px);
       outline: none;
-      
+      transition-duration: $transition-duration-button;
+      border-color: $col-blue-dark;
+      outline: 1px solid $col-light;
+
       &::placeholder {
         color: #666;
       }
-      
+
       &:focus {
-        border-color: #4f46e5;
+        outline-color: $col-blue-dark;
       }
-      
+
+
       &:disabled {
+        transition-duration: $transition-duration-button;
         opacity: 0.5;
         cursor: not-allowed;
       }
     }
   }
 
-  &__send {
-    width: 40px;
-    height: 40px;
+  @mixin send{
+    width: rem(60px);
+    height: rem(60px);
     border-radius: 50%;
-    background: #4f46e5;
+    color: $col-light;
+    background: $col-blue-dark;
     border: none;
-    color: #fff;
     font-size: 16px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background 0.2s;
-    
+  }
+  &__send {
+    width: rem(60px);
+    height: rem(60px);
+    border-radius: 50%;
+    color: $col-light;
+    background: $col-blue-dark;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition-duration: $transition-duration-button;
+
     &:hover:not(:disabled) {
-      background: #4338ca;
+
+      background: $col-blue-dark;
     }
-    
+
     &:disabled {
-      opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    &--disabled {
+      
+      @include send;
+      transition-duration: $transition-duration-button;
+      opacity: 0.5;
     }
   }
 }
 
 @keyframes bounce {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
+
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+
+  40% {
+    transform: scale(1);
+  }
 }
 
 // Адаптив для мобильных
