@@ -74,7 +74,6 @@ const CameraView = () => {
     socket.on('chat-started', ({ roomId, partnerId }) => {
 
       setStatus('connected');
-
       setChatData({ roomId, partnerId });
 
       if (partnerId && socket?.id) {
@@ -82,15 +81,11 @@ const CameraView = () => {
 
         // 👇 ОПРЕДЕЛЯЕМ КТО СОЗДАЁТ OFFER
         const iShouldCreateOffer = socket.id < partnerId;
-
-
         if (iShouldCreateOffer) {
           // Небольшая задержка чтобы partner успел установиться
           setTimeout(() => {
             createOffer();
           }, 100);
-        } else {
-
         }
       }
     });
@@ -101,6 +96,7 @@ const CameraView = () => {
 
     socket.on('partner-left', () => {
 
+      setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
       setStatus('idle');
       closeConnection();
     });
@@ -154,13 +150,12 @@ const CameraView = () => {
     }
   }, [startCamera, stream, status, replaceLocalStream]); // 👈 зависимости
 
+
+
   const handleStopCamera = useCallback(() => {
-
     stopCamera();
-
     // 👇 Если в чате — удаляем треки из PeerConnection
     if (status === 'connected') {
-
       replaceLocalStream(null); // null = удалить все треки
     }
   }, [stopCamera, status, replaceLocalStream]);

@@ -41,6 +41,10 @@ const ChatOverlay = ({
     if (roomId) {
       clearMessages();
     }
+    if(!roomId && !partnerId){
+      clearMessages();
+    }
+
   }, [roomId, clearMessages]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -75,7 +79,7 @@ const ChatOverlay = ({
           </div>
         ) : (
           messages.map((msg) => (
-            <div className={msg.from != myId ? s.chat__message : s["chat__message--you"] }>
+            <div key={msg.id} className={msg.from != myId ? s.chat__message : s["chat__message--you"] }>
               <div className={msg.from != myId ? s.chat__bubble : s["chat__bubble--you"]} key={msg.id}>
                 <p>{msg.text}</p>
                 <span className={s.chat__time}>
