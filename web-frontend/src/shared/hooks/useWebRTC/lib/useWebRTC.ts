@@ -41,29 +41,25 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       return;
     }
 
-    console.log('🔄 Replacing local stream...');
 
     // 1. Удаляем ВСЕ существующие треки
     const senders = pc.getSenders();
     senders.forEach(sender => {
       if (sender.track) {
-        console.log(`  🗑️ Removing ${sender.track.kind} track`);
         pc.removeTrack(sender);
       }
     });
 
+    
     // 2. Добавляем новые треки (если есть)
     if (newStream) {
       newStream.getTracks().forEach(track => {
-        console.log(`  ➕ Adding new ${track.kind} track`);
         pc.addTrack(track, newStream);
       });
     }
 
     // 3. Делаем renegotiation ТОЛЬКО если соединение активно
     if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
-      console.log('  🔄 Connection active, renegotiating...');
-
       pc.createOffer()
         .then(offer => pc.setLocalDescription(offer))
         .then(() => {
@@ -72,7 +68,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
               to: currentPartnerRef.current,
               signal: { type: 'offer', sdp: pc.localDescription }
             });
-            console.log('  📡 Renegotiation offer sent');
           }
         })
         .catch(err => {
@@ -81,13 +76,11 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
           pc.setLocalDescription({ type: 'rollback' });
         });
     } else {
-      console.log('  ⏳ Connection not active, skipping renegotiation');
     }
   }, [socket]); // 👈 Только socket в зависимостях
 
   // 👇 Обновите setPartner для сохранения myId
   const setPartner = useCallback((partnerId: string | null, myId?: string) => {
-    console.log('👥 Setting partner:', partnerId);
     setCurrentPartner(partnerId);
     currentPartnerRef.current = partnerId;
 
@@ -98,26 +91,22 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [socket]);
 
   const createPeerConnection = useCallback(() => {
-    // Убираем проверку на localStream, так как он может быть null (без камеры)
-    console.log('🔧 Creating new RTCPeerConnection');
-
+   
+    // Создание видеосоединения
     const pc = new RTCPeerConnection(configuration);
 
     // Добавляем треки только если есть локальный стрим
+    console.log("Локальный стрим",localStream)
     if (localStream) {
       localStream.getTracks().forEach(track => {
-        console.log(`  ➕ Adding ${track.kind} track`);
         pc.addTrack(track, localStream);
       });
     } else {
-      console.log('  ⚠️ No local stream, creating empty peer connection');
     }
 
     pc.ontrack = (event) => {
-      console.log('🎯 ONTRACK EVENT FIRED!');
       const [stream] = event.streams;
       if (stream) {
-        console.log('  Remote stream received!');
         setRemoteStream(stream);
 
         // Безопасная установка в видео-элемент
@@ -170,15 +159,12 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
   const createOffer = useCallback(async () => {
 
-
     const partner = currentPartnerRef.current
     if (!partner) {
-
       return;
     }
 
     if (!socket) {
-
       return;
     }
 
@@ -205,7 +191,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [createPeerConnection, socket]);
 
   const handleSignal = useCallback(async (from: string, signal: SignalData) => {
-
 
     const partner = currentPartnerRef.current
     if (!partner) {
@@ -265,6 +250,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     if (remoteVideoRef.current) {
       remoteVideoRef.current.srcObject = null;
     }
+    console.log("Закрытие камеры")
   }, [remoteVideoRef]);
 
   const addLocalStream = useCallback((stream: MediaStream) => {

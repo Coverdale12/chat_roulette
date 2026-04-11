@@ -9,7 +9,6 @@ export const useSocket = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log('🔌 Подключение к сокету:', apiUrl);
     
     const socketInstance = io(apiUrl, {
       transports: ['websocket', 'polling'],
@@ -22,7 +21,6 @@ export const useSocket = () => {
     });
 
     socketInstance.on('connect', () => {
-      console.log('✅ Socket connected! ID:', socketInstance.id);
       setConnected(true);
       setError(null);
     });
@@ -34,7 +32,6 @@ export const useSocket = () => {
     });
 
     socketInstance.on('disconnect', (reason) => {
-      console.log('🔌 Socket disconnected:', reason);
       setConnected(false);
       
       if (reason === 'io server disconnect') {
@@ -43,13 +40,13 @@ export const useSocket = () => {
     });
 
     socketInstance.on('connected', (data) => {
-      console.log('📡 Server confirmed connection:', data);
+      
     });
 
     setSocket(socketInstance);
 
     return () => {
-      console.log('🧹 Cleaning up socket connection');
+      
       socketInstance.disconnect();
     };
   }, []);

@@ -35,7 +35,6 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
     if (!socket || !roomId) return;
 
     const handleMessage = (data: ChatMessage) => {
-      console.log('💬 Received message:', data);
       setMessages(prev => [...prev, {
         ...data,
         isOwn: data.from === myId
@@ -44,7 +43,6 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
 
     const handleMessageSent = (data: ChatMessage) => {
       // Подтверждение отправки — добавляем своё сообщение
-      console.log('✅ Message sent confirmation:', data);
       setMessages(prev => [...prev, {
         ...data,
         isOwn: true
@@ -74,7 +72,6 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
   const sendMessage = useCallback((text: string) => {
     if (!socket || !roomId || !partnerId || !text.trim()) return;
     
-    console.log('📤 Sending message:', text);
     
     socket.emit('message', {
       to: partnerId,

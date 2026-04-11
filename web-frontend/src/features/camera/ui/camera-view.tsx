@@ -10,15 +10,14 @@ import ChatOverlay from 'features/textChat';
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
-  const [isLocalStream, setLocalStream] = useState<boolean>(false);
+  
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
     partnerId: string | null;
   }>({ roomId: null, partnerId: null });
 
-
-
+  // Управление локальной камерой
   const {
     stream,
     error,
@@ -28,51 +27,41 @@ const CameraView = () => {
     isVideo
   } = useCamera();
 
+  // Соединение с сокетом
   const { socket, connected } = useSocket();
 
   const myId = socket?.id || null; // 👈 Получаем свой ID
 
 
+  // Управление гостевым видео
   const {
     remoteStream,
     replaceLocalStream,
     createOffer,
     handleSignal,
     closeConnection,
-    setPartner
+    setPartner,
+    addLocalStream
   } = useWebRTC({
     localStream: stream,
     remoteVideoRef: remoteVideoRef,
     socket: socket
   });
 
-  useEffect(() => {
-    if (!stream) {
-      setLocalStream(true);
-    } else
-      setLocalStream(false);
-  }, [stream])
 
-
-
-  // // Устанавливаем remoteStream в видео элемент
-  // useEffect(() => {
-  //   if (уremoteVideoRef.current && remoteStream) {
-  //     console.log('🎥 Setting remote stream');
-  //     remoteVideoRef.current.srcObject = remoteStream;
-  //   }
-  // }, [remoteStream]);
 
   // Socket события
   useEffect(() => {
     if (!socket) return;
 
+    // событие режима ожидания
     socket.on('waiting', () => {
       setStatus('waiting');
     });
-
+    // событие начала чата
     socket.on('chat-started', ({ roomId, partnerId }) => {
 
+      // Меняем статус и заносим  данные о комнате и партнере
       setStatus('connected');
       setChatData({ roomId, partnerId });
 
@@ -91,7 +80,9 @@ const CameraView = () => {
     });
 
     socket.on('signal', async ({ from, signal }) => {
+      console.log(from, signal)
       await handleSignal(from, signal);
+      console.log(remoteStream)
     });
 
     socket.on('partner-left', () => {
@@ -108,6 +99,15 @@ const CameraView = () => {
       socket.off('partner-left');
     };
   }, [socket, createOffer, handleSignal, closeConnection, setPartner]);
+
+
+  useEffect(() => {
+    if(remoteStream){
+      console.log("СТРИМ ИДЕТ)))")
+    }else{
+      console.log("СТРИМА НЕТУ(((")
+    }
+  }, [remoteStream])
 
   const findPartner = useCallback(() => {
     if (!socket || !connected) return;
@@ -130,7 +130,8 @@ const CameraView = () => {
     setStatus('idle');
     if (!leave) findPartner()
   }, [socket, closeConnection]);
-
+  
+  // Обработчик кнопки включения камеры
   const handleStartCamera = useCallback(async () => {
     await startCamera(); // включаем камеру
 
@@ -141,17 +142,16 @@ const CameraView = () => {
     //   addLocalStream(stream);
     // }
     // 👇 Если уже в чате — заменяем стрим в PeerConnection
-    if (status === 'connected' && stream) {
-
+    if (stream) {
+      addLocalStream(stream)
       // Небольшая задержка для обновления stream в useCamera
       setTimeout(() => {
         replaceLocalStream(stream);
-      }, 200);
+      }, 1000);
     }
-  }, [startCamera, stream, status, replaceLocalStream]); // 👈 зависимости
+  }, [startCamera, replaceLocalStream]); // 👈 зависимости
 
-
-
+  // Обработчик кнопки выключения камеры
   const handleStopCamera = useCallback(() => {
     stopCamera();
     // 👇 Если в чате — удаляем треки из PeerConnection
@@ -192,11 +192,6 @@ const CameraView = () => {
           playsInline
           className={isVideo ? s.camera__video : s["camera__video--stop"]}
         />
-        {!isVideo && stream && (
-          <div className={s.camera__stop}>
-            🎤 Только аудио
-          </div>
-        )}
         {!stream && (
           <div className={s.camera__stop}>
             Камера выключена<br />

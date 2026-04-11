@@ -39,20 +39,20 @@ const waitingUsers = [];
 const activeRooms = new Map();
 
 io.on('connection', (socket) => {
-  console.log('✅ Пользователь подключился:', socket.id);
+ 
 
   socket.emit('connected', {socketId: socket.id});
 
   // Поиск собеседника
   socket.on('find-partner', () => {
-    console.log('🔍 Поиск партнера для:', socket.id);
+    
 
     if (waitingUsers.length > 0) {
       // Берем первого из очереди
       const partner = waitingUsers.shift();
       const roomId = `${socket.id}-${partner.id}`;
 
-      console.log(`🎯 Создаем комнату ${roomId}`);
+      
 
       // Создаем комнату
       socket.join(roomId);
@@ -73,7 +73,6 @@ io.on('connection', (socket) => {
         partnerId: socket.id
       });
 
-      console.log('✅ Комната создана, партнеры:', socket.id, 'и', partner.id);
     } else {
       // Добавляем в очередь ожидания
       waitingUsers.push({
@@ -81,13 +80,12 @@ io.on('connection', (socket) => {
         socket: socket
       });
       socket.emit('waiting');
-      console.log('⏳ Добавлен в очередь:', socket.id, 'Очередь:', waitingUsers.length);
     }
   });
 
   // Передача WebRTC сигналов
   socket.on('signal', ({to, signal}) => {
-    console.log(`📡 Сигнал от ${socket.id} к ${to}, тип: ${signal.type}`);
+    
 
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
