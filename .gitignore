@@ -1,5 +1,10 @@
+
+#django api
 venv
 __pycache__
+migrations
+*.db
+*.sqlite3
 # Logs
 logs
 *.log
