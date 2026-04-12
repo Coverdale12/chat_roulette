@@ -134,29 +134,21 @@ const CameraView = () => {
   // Обработчик кнопки включения камеры
   const handleStartCamera = useCallback(async () => {
     await startCamera(); // включаем камеру
-
-    // // 🎯 КЛЮЧЕВОЙ МОМЕНТ:
-    // // Если камера включена И уже есть соединение с партнёром — добавляем стрим
-    // if (stream && status === 'connected') {
-    //   console.log('🎥 Camera started mid-call, adding stream to peer');
-    //   addLocalStream(stream);
-    // }
-    // 👇 Если уже в чате — заменяем стрим в PeerConnection
-    if (stream) {
-      addLocalStream(stream)
-      // Небольшая задержка для обновления stream в useCamera
-      setTimeout(() => {
+    
+    // Небольшая задержка для гарантии, что стрим готов
+    setTimeout(() => {
+      if (stream && status === 'connected') {
+        console.log('🎥 Camera started mid-call, replacing stream');
         replaceLocalStream(stream);
-      }, 1000);
-    }
-  }, [startCamera, replaceLocalStream]); // 👈 зависимости
-
-  // Обработчик кнопки выключения камеры
+      }
+    }, 200);
+  }, [startCamera, replaceLocalStream, stream, status]);
+  
+  // обработчик выключения камеры
   const handleStopCamera = useCallback(() => {
     stopCamera();
-    // 👇 Если в чате — удаляем треки из PeerConnection
     if (status === 'connected') {
-      replaceLocalStream(null); // null = удалить все треки
+      replaceLocalStream(null);
     }
   }, [stopCamera, status, replaceLocalStream]);
 

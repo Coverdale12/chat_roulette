@@ -20,9 +20,10 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   const [connectionState, setConnectionState] = useState<string>('new');
   const [iceConnectionState, setIceConnectionState] = useState<string>('new');
 
-
   const currentPartnerRef = useRef<string | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
+  const isNegotiatingRef = useRef<boolean>(false);
+  const negotiationQueueRef = useRef<(() => void)[]>([]);
 
   const configuration: RTCConfiguration = {
     iceServers: [
@@ -32,8 +33,57 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     ]
   };
 
+  // Функция для безопасного выполнения renegotiation
+  const safeRenegotiation = useCallback(async (operation: () => Promise<void>) => {
+    const pc = peerConnectionRef.current;
+    if (!pc) return;
 
-  // 👇 НОВАЯ ФУНКЦИЯ для замены стрима
+    // Если уже идет согласование, добавляем в очередь
+    if (isNegotiatingRef.current) {
+      console.log('🔄 Negotiation in progress, queuing operation');
+      negotiationQueueRef.current.push(async () => {
+        await operation();
+      });
+      return;
+    }
+
+    // Проверяем состояние сигнализации
+    if (pc.signalingState !== 'stable') {
+      console.log('⚠️ Signaling state not stable, waiting...');
+      
+      // Ждем стабильного состояния
+      await new Promise<void>((resolve) => {
+        const checkState = () => {
+          if (pc.signalingState === 'stable') {
+            pc.removeEventListener('signalingstatechange', checkState);
+            resolve();
+          }
+        };
+        
+        if (pc.signalingState === 'stable') {
+          resolve();
+        } else {
+          pc.addEventListener('signalingstatechange', checkState);
+        }
+      });
+    }
+
+    try {
+      isNegotiatingRef.current = true;
+      await operation();
+    } catch (error) {
+      console.error('❌ Renegotiation error:', error);
+    } finally {
+      isNegotiatingRef.current = false;
+      
+      // Выполняем следующую операцию из очереди
+      const nextOperation = negotiationQueueRef.current.shift();
+      if (nextOperation) {
+        setTimeout(() => nextOperation(), 100);
+      }
+    }
+  }, []);
+
   const replaceLocalStream = useCallback((newStream: MediaStream | null) => {
     const pc = peerConnectionRef.current;
     if (!pc) {
@@ -41,78 +91,91 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       return;
     }
 
-
-    // 1. Удаляем ВСЕ существующие треки
-    const senders = pc.getSenders();
-    senders.forEach(sender => {
-      if (sender.track) {
-        pc.removeTrack(sender);
+    safeRenegotiation(async () => {
+      console.log('🎥 Replacing local stream...');
+      
+      // 1. Получаем текущие отправители
+      const senders = pc.getSenders();
+      
+      // 2. Если есть новый стрим, заменяем треки
+      if (newStream) {
+        const videoTrack = newStream.getVideoTracks()[0];
+        const audioTrack = newStream.getAudioTracks()[0];
+        
+        // Заменяем видео трек
+        const videoSender = senders.find(sender => sender.track?.kind === 'video');
+        if (videoSender && videoTrack) {
+          await videoSender.replaceTrack(videoTrack);
+          console.log('✅ Video track replaced');
+        } else if (videoTrack) {
+          pc.addTrack(videoTrack, newStream);
+          console.log('✅ Video track added');
+        }
+        
+        // Заменяем аудио трек
+        const audioSender = senders.find(sender => sender.track?.kind === 'audio');
+        if (audioSender && audioTrack) {
+          await audioSender.replaceTrack(audioTrack);
+          console.log('✅ Audio track replaced');
+        } else if (audioTrack) {
+          pc.addTrack(audioTrack, newStream);
+          console.log('✅ Audio track added');
+        }
+        
+        // Если убираем стрим (newStream === null), останавливаем треки
+      } else {
+        senders.forEach(sender => {
+          if (sender.track) {
+            sender.track.stop();
+            pc.removeTrack(sender);
+          }
+        });
+        console.log('✅ All tracks removed');
+      }
+      
+      // 3. Создаем offer только если соединение установлено
+      if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
+        console.log('🔄 Creating renegotiation offer...');
+        
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        
+        if (socket && currentPartnerRef.current) {
+          socket.emit('signal', {
+            to: currentPartnerRef.current,
+            signal: { 
+              type: 'offer', 
+              sdp: pc.localDescription 
+            }
+          });
+          console.log('📤 Renegotiation offer sent');
+        }
       }
     });
+  }, [socket, safeRenegotiation]);
 
-    
-    // 2. Добавляем новые треки (если есть)
-    if (newStream) {
-      newStream.getTracks().forEach(track => {
-        pc.addTrack(track, newStream);
-      });
-    }
-
-    // 3. Делаем renegotiation ТОЛЬКО если соединение активно
-    if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
-      pc.createOffer()
-        .then(offer => pc.setLocalDescription(offer))
-        .then(() => {
-          if (socket && currentPartnerRef.current) {
-            socket.emit('signal', {
-              to: currentPartnerRef.current,
-              signal: { type: 'offer', sdp: pc.localDescription }
-            });
-          }
-        })
-        .catch(err => {
-          console.error('❌ Renegotiation error:', err);
-          // Откатываем при ошибке
-          pc.setLocalDescription({ type: 'rollback' });
-        });
-    } else {
-    }
-  }, [socket]); // 👈 Только socket в зависимостях
-
-  // 👇 Обновите setPartner для сохранения myId
   const setPartner = useCallback((partnerId: string | null, myId?: string) => {
     setCurrentPartner(partnerId);
     currentPartnerRef.current = partnerId;
-
-    if (myId && socket?.id) {
-      // Сохраняем свой ID для определения роли
-      currentPartnerRef.current = partnerId;
-    }
-  }, [socket]);
+  }, []);
 
   const createPeerConnection = useCallback(() => {
-   
-    // Создание видеосоединения
     const pc = new RTCPeerConnection(configuration);
 
-    // Добавляем треки только если есть локальный стрим
-    console.log("Локальный стрим",localStream)
     if (localStream) {
       localStream.getTracks().forEach(track => {
         pc.addTrack(track, localStream);
       });
-    } else {
     }
 
     pc.ontrack = (event) => {
       const [stream] = event.streams;
       if (stream) {
+        console.log('📹 Remote stream received');
         setRemoteStream(stream);
 
-        // Безопасная установка в видео-элемент
         if (remoteVideoRef.current) {
           remoteVideoRef.current.srcObject = stream;
-          // Принудительный play с обработкой ошибок
           remoteVideoRef.current.play().catch(e => {
             console.warn('⚠️ Autoplay prevented:', e);
           });
@@ -120,11 +183,10 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       }
     };
 
-    // Отправка ICE кандидатов
     pc.onicecandidate = (event) => {
-      if (event.candidate && currentPartner && socket) {
+      if (event.candidate && currentPartnerRef.current && socket) {
         socket.emit('signal', {
-          to: currentPartner,
+          to: currentPartnerRef.current,
           signal: {
             type: 'candidate',
             candidate: event.candidate
@@ -135,38 +197,53 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
     pc.oniceconnectionstatechange = () => {
       setIceConnectionState(pc.iceConnectionState);
+      console.log('🧊 ICE state:', pc.iceConnectionState);
     };
 
     pc.onconnectionstatechange = () => {
       setConnectionState(pc.connectionState);
+      console.log('🔗 Connection state:', pc.connectionState);
 
-      if (pc.connectionState === 'connected') {
-
-      } else if (pc.connectionState === 'disconnected' ||
-        pc.connectionState === 'failed') {
-
+      if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
         setRemoteStream(null);
       }
     };
 
     pc.onsignalingstatechange = () => {
+      console.log('📶 Signaling state:', pc.signalingState);
+    };
 
+    // Обработчик согласования (важно для renegotiation)
+    pc.onnegotiationneeded = async () => {
+      console.log('🔄 Negotiation needed');
+      
+      if (pc.signalingState === 'stable' && currentPartnerRef.current) {
+        try {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          
+          if (socket) {
+            socket.emit('signal', {
+              to: currentPartnerRef.current,
+              signal: { 
+                type: 'offer', 
+                sdp: pc.localDescription 
+              }
+            });
+          }
+        } catch (error) {
+          console.error('❌ Auto-negotiation error:', error);
+        }
+      }
     };
 
     peerConnectionRef.current = pc;
     return pc;
-  }, [localStream, socket, currentPartner, remoteVideoRef]);
+  }, [localStream, socket, remoteVideoRef]);
 
   const createOffer = useCallback(async () => {
-
-    const partner = currentPartnerRef.current
-    if (!partner) {
-      return;
-    }
-
-    if (!socket) {
-      return;
-    }
+    const partner = currentPartnerRef.current;
+    if (!partner || !socket) return;
 
     try {
       let pc = peerConnectionRef.current;
@@ -178,23 +255,19 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-
       socket.emit('signal', {
         to: partner,
         signal: { type: 'offer', sdp: pc.localDescription }
       });
-
-
+      
+      console.log('📤 Initial offer sent');
     } catch (error) {
       console.error('❌ Error creating offer:', error);
     }
   }, [createPeerConnection, socket]);
 
   const handleSignal = useCallback(async (from: string, signal: SignalData) => {
-
-    const partner = currentPartnerRef.current
-    if (!partner) {
-
+    if (!currentPartnerRef.current) {
       currentPartnerRef.current = from;
       setCurrentPartner(from);
     }
@@ -207,9 +280,13 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       }
 
       if (signal.type === 'offer') {
-
+        // Проверяем состояние перед установкой remote description
+        if (pc.signalingState !== 'stable') {
+          console.log('⚠️ Rollback needed before handling offer');
+          await pc.setLocalDescription({ type: 'rollback' });
+        }
+        
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
-
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
@@ -218,19 +295,19 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
             to: from,
             signal: { type: 'answer', sdp: pc.localDescription }
           });
-
         }
-
+        console.log('📤 Answer sent');
+        
       } else if (signal.type === 'answer') {
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
-
-      } else if (signal.type === 'candidate' && signal.candidate) {
+        console.log('✅ Answer received and set');
         
+      } else if (signal.type === 'candidate' && signal.candidate) {
         try {
           await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-         
+          console.log('🧊 ICE candidate added');
         } catch (err) {
-          console.error('  Error adding ICE candidate:', err);
+          console.error('❌ Error adding ICE candidate:', err);
         }
       }
     } catch (error) {
@@ -239,34 +316,28 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, [createPeerConnection, socket]);
 
   const closeConnection = useCallback(() => {
-    
     if (peerConnectionRef.current) {
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
     }
     setRemoteStream(null);
     setCurrentPartner(null);
-
+    currentPartnerRef.current = null;
+    
     if (remoteVideoRef.current) {
       remoteVideoRef.current.srcObject = null;
     }
-    console.log("Закрытие камеры")
+    console.log('🔌 Connection closed');
   }, [remoteVideoRef]);
 
   const addLocalStream = useCallback((stream: MediaStream) => {
     const pc = peerConnectionRef.current;
     if (!pc || !stream) return;
 
-    // Проверяем, есть ли уже треки
-    const existingSenders = pc.getSenders();
-    if (existingSenders.length > 0) {
-      replaceLocalStream(stream);
-      return;
-    }
-
     stream.getTracks().forEach(track => {
       pc.addTrack(track, stream);
     });
+    console.log('📹 Local stream added');
   }, []);
 
   useEffect(() => {
@@ -275,7 +346,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
         peerConnectionRef.current.close();
       }
     };
-  }, [replaceLocalStream]);
+  }, []);
 
   return {
     remoteStream,
