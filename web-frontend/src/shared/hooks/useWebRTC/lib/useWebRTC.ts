@@ -40,7 +40,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
     // Если уже идет согласование, добавляем в очередь
     if (isNegotiatingRef.current) {
-      console.log('🔄 Negotiation in progress, queuing operation');
       negotiationQueueRef.current.push(async () => {
         await operation();
       });
@@ -49,7 +48,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
     // Проверяем состояние сигнализации
     if (pc.signalingState !== 'stable') {
-      console.log('⚠️ Signaling state not stable, waiting...');
       
       // Ждем стабильного состояния
       await new Promise<void>((resolve) => {
@@ -92,7 +90,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     }
 
     safeRenegotiation(async () => {
-      console.log('🎥 Replacing local stream...');
       
       // 1. Получаем текущие отправители
       const senders = pc.getSenders();
@@ -106,20 +103,16 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
         const videoSender = senders.find(sender => sender.track?.kind === 'video');
         if (videoSender && videoTrack) {
           await videoSender.replaceTrack(videoTrack);
-          console.log('✅ Video track replaced');
         } else if (videoTrack) {
           pc.addTrack(videoTrack, newStream);
-          console.log('✅ Video track added');
         }
         
         // Заменяем аудио трек
         const audioSender = senders.find(sender => sender.track?.kind === 'audio');
         if (audioSender && audioTrack) {
           await audioSender.replaceTrack(audioTrack);
-          console.log('✅ Audio track replaced');
         } else if (audioTrack) {
           pc.addTrack(audioTrack, newStream);
-          console.log('✅ Audio track added');
         }
         
         // Если убираем стрим (newStream === null), останавливаем треки
@@ -130,12 +123,10 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
             pc.removeTrack(sender);
           }
         });
-        console.log('✅ All tracks removed');
       }
       
       // 3. Создаем offer только если соединение установлено
       if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
-        console.log('🔄 Creating renegotiation offer...');
         
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
@@ -148,7 +139,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
               sdp: pc.localDescription 
             }
           });
-          console.log('📤 Renegotiation offer sent');
         }
       }
     });
@@ -171,7 +161,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     pc.ontrack = (event) => {
       const [stream] = event.streams;
       if (stream) {
-        console.log('📹 Remote stream received');
         setRemoteStream(stream);
 
         if (remoteVideoRef.current) {
@@ -197,12 +186,10 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
     pc.oniceconnectionstatechange = () => {
       setIceConnectionState(pc.iceConnectionState);
-      console.log('🧊 ICE state:', pc.iceConnectionState);
     };
 
     pc.onconnectionstatechange = () => {
       setConnectionState(pc.connectionState);
-      console.log('🔗 Connection state:', pc.connectionState);
 
       if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
         setRemoteStream(null);
@@ -210,12 +197,11 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     };
 
     pc.onsignalingstatechange = () => {
-      console.log('📶 Signaling state:', pc.signalingState);
+      //
     };
 
     // Обработчик согласования (важно для renegotiation)
     pc.onnegotiationneeded = async () => {
-      console.log('🔄 Negotiation needed');
       
       if (pc.signalingState === 'stable' && currentPartnerRef.current) {
         try {
@@ -260,7 +246,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
         signal: { type: 'offer', sdp: pc.localDescription }
       });
       
-      console.log('📤 Initial offer sent');
+      
     } catch (error) {
       console.error('❌ Error creating offer:', error);
     }
@@ -282,7 +268,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       if (signal.type === 'offer') {
         // Проверяем состояние перед установкой remote description
         if (pc.signalingState !== 'stable') {
-          console.log('⚠️ Rollback needed before handling offer');
           await pc.setLocalDescription({ type: 'rollback' });
         }
         
@@ -296,16 +281,15 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
             signal: { type: 'answer', sdp: pc.localDescription }
           });
         }
-        console.log('📤 Answer sent');
         
       } else if (signal.type === 'answer') {
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp!));
-        console.log('✅ Answer received and set');
+        
         
       } else if (signal.type === 'candidate' && signal.candidate) {
         try {
           await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-          console.log('🧊 ICE candidate added');
+          
         } catch (err) {
           console.error('❌ Error adding ICE candidate:', err);
         }
@@ -327,7 +311,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     if (remoteVideoRef.current) {
       remoteVideoRef.current.srcObject = null;
     }
-    console.log('🔌 Connection closed');
   }, [remoteVideoRef]);
 
   const addLocalStream = useCallback((stream: MediaStream) => {
@@ -337,7 +320,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     stream.getTracks().forEach(track => {
       pc.addTrack(track, stream);
     });
-    console.log('📹 Local stream added');
   }, []);
 
   useEffect(() => {

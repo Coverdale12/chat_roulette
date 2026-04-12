@@ -10,7 +10,7 @@ import ChatOverlay from 'features/textChat';
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
-  
+  const [remoteVideoState, setRemoteVideoState] = useState<"waiting"|"mute"|"off">("off")
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
@@ -40,8 +40,7 @@ const CameraView = () => {
     createOffer,
     handleSignal,
     closeConnection,
-    setPartner,
-    addLocalStream
+    setPartner
   } = useWebRTC({
     localStream: stream,
     remoteVideoRef: remoteVideoRef,
@@ -80,9 +79,7 @@ const CameraView = () => {
     });
 
     socket.on('signal', async ({ from, signal }) => {
-      console.log(from, signal)
       await handleSignal(from, signal);
-      console.log(remoteStream)
     });
 
     socket.on('partner-left', () => {
@@ -108,6 +105,37 @@ const CameraView = () => {
       console.log("СТРИМА НЕТУ(((")
     }
   }, [remoteStream])
+
+  useEffect(() => {
+    if (!remoteStream) return;
+    
+    // Отслеживаем изменения каждого трека
+    remoteStream.getTracks().forEach(track => {
+      console.log(`🔍 [Monitor] Tracking ${track.kind} track`);
+      
+      track.onended = () => {
+        console.log(`🛑 [Monitor] ${track.kind} track ENDED`);
+      };
+      
+      track.onmute = () => {
+        setRemoteVideoState("mute")
+      };
+      
+      track.onunmute = () => {
+        console.log(`🔊 [Monitor] ${track.kind} track UNMUTED`);
+      };
+    });
+    
+  
+    
+    return () => {
+      remoteStream.getTracks().forEach(track => {
+        track.onended = null;
+        track.onmute = null;
+        track.onunmute = null;
+      });
+    };
+  }, [remoteStream]);
 
   const findPartner = useCallback(() => {
     if (!socket || !connected) return;
@@ -138,12 +166,11 @@ const CameraView = () => {
     // Небольшая задержка для гарантии, что стрим готов
     setTimeout(() => {
       if (stream && status === 'connected') {
-        console.log('🎥 Camera started mid-call, replacing stream');
         replaceLocalStream(stream);
       }
     }, 200);
   }, [startCamera, replaceLocalStream, stream, status]);
-  
+
   // обработчик выключения камеры
   const handleStopCamera = useCallback(() => {
     stopCamera();
@@ -200,10 +227,20 @@ const CameraView = () => {
           playsInline
           className={s.camera__video}
         />
+        {remoteVideoState === "off" && (
+          <div className={s.camera__stop}>
+            Нажмите кнопку «Найти собеседника»!
+        </div>
+        )}
         {!remoteStream && status === 'connected' && (
           <div className={s.camera__stop}>
             Ожидание собеседника...
           </div>
+        )}
+        {remoteVideoState === "mute" && (
+          <div className={s.camera__stop}>
+            Собеседник отключил камеру!
+        </div>
         )}
       </div>
 
