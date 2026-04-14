@@ -20,7 +20,6 @@ const CameraView = () => {
   // Управление локальной камерой
   const {
     stream,
-    error,
     videoRef,
     startCamera,
     stopCamera,
