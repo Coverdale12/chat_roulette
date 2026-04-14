@@ -6,9 +6,16 @@ const cors = require('cors');
 const app = express();
 const PORT = 3000;
 
+const trustedDomens = [
+  'http://localhost:3000', 
+  'http://localhost:3001', 
+  'http://localhost:5173', 
+  'http://localhost:4173'
+]
+
 // Настройка CORS
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173', 'http://localhost:4173'],
+  origin: trustedDomens,
   credentials: true
 }));
 
@@ -24,7 +31,7 @@ const server = http.createServer(app);
 // Настройка Socket.IO
 const io = new Server(server, {
   cors: {
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'],
+    origin: trustedDomens,
     methods: ['GET', 'POST'],
     credentials: true,
     transports: ['websocket', 'polling']
