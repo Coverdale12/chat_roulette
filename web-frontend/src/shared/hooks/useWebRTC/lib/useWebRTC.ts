@@ -16,7 +16,6 @@ interface UseWebRTCProps {
 
 const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
-  const [currentPartner, setCurrentPartner] = useState<string | null>(null);
   const [connectionState, setConnectionState] = useState<string>('new');
   const [iceConnectionState, setIceConnectionState] = useState<string>('new');
 
@@ -83,21 +82,23 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   }, []);
 
   const replaceLocalStream = useCallback((newStream: MediaStream | null) => {
+  
     const pc = peerConnectionRef.current;
     if (!pc) {
       console.warn('⚠️ No peer connection for stream replacement');
       return;
     }
 
-    safeRenegotiation(async () => {
-      
+    safeRenegotiation(async () => { 
       // 1. Получаем текущие отправители
       const senders = pc.getSenders();
       
       // 2. Если есть новый стрим, заменяем треки
+      console.log(newStream)
       if (newStream) {
         const videoTrack = newStream.getVideoTracks()[0];
         const audioTrack = newStream.getAudioTracks()[0];
+        
         
         // Заменяем видео трек
         const videoSender = senders.find(sender => sender.track?.kind === 'video');
@@ -144,8 +145,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
     });
   }, [socket, safeRenegotiation]);
 
-  const setPartner = useCallback((partnerId: string | null, myId?: string) => {
-    setCurrentPartner(partnerId);
+  const setPartner = useCallback((partnerId: string | null) => {
     currentPartnerRef.current = partnerId;
   }, []);
 
@@ -255,7 +255,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   const handleSignal = useCallback(async (from: string, signal: SignalData) => {
     if (!currentPartnerRef.current) {
       currentPartnerRef.current = from;
-      setCurrentPartner(from);
     }
 
     try {
@@ -305,7 +304,6 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
       peerConnectionRef.current = null;
     }
     setRemoteStream(null);
-    setCurrentPartner(null);
     currentPartnerRef.current = null;
     
     if (remoteVideoRef.current) {

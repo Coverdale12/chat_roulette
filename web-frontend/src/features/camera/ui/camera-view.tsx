@@ -10,7 +10,7 @@ import ChatOverlay from 'features/textChat';
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
-  const [remoteVideoState, setRemoteVideoState] = useState<"waiting"|"mute"|"off">("off")
+  const [remoteVideoState, setRemoteVideoState] = useState<"waiting"|"mute"|"off"|"on">("off")
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
@@ -37,7 +37,7 @@ const CameraView = () => {
   const {
     remoteStream,
     replaceLocalStream,
-    createOffer,
+    createOffer, 
     handleSignal,
     closeConnection,
     setPartner
@@ -62,6 +62,7 @@ const CameraView = () => {
 
       // Меняем статус и заносим  данные о комнате и партнере
       setStatus('connected');
+      setRemoteVideoState("on")
       setChatData({ roomId, partnerId });
 
       if (partnerId && socket?.id) {
@@ -82,9 +83,12 @@ const CameraView = () => {
       await handleSignal(from, signal);
     });
 
+    // событие на выход партнёра из чата
     socket.on('partner-left', () => {
 
+
       setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
+      setRemoteVideoState("off")
       setStatus('idle');
       closeConnection();
     });
@@ -97,15 +101,6 @@ const CameraView = () => {
     };
   }, [socket, createOffer, handleSignal, closeConnection, setPartner]);
 
-
-  useEffect(() => {
-    if(remoteStream){
-      console.log("СТРИМ ИДЕТ)))")
-    }else{
-      console.log("СТРИМА НЕТУ(((")
-    }
-  }, [remoteStream])
-
   useEffect(() => {
     if (!remoteStream) return;
     
@@ -113,6 +108,7 @@ const CameraView = () => {
     remoteStream.getTracks().forEach(track => {
       console.log(`🔍 [Monitor] Tracking ${track.kind} track`);
       
+
       track.onended = () => {
         console.log(`🛑 [Monitor] ${track.kind} track ENDED`);
       };
@@ -122,7 +118,7 @@ const CameraView = () => {
       };
       
       track.onunmute = () => {
-        console.log(`🔊 [Monitor] ${track.kind} track UNMUTED`);
+        setRemoteVideoState("on")
       };
     });
     
@@ -152,21 +148,24 @@ const CameraView = () => {
     if (!socket) return;
 
     setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
-
+    setRemoteVideoState("off")
+    
     socket.emit('leave-chat');
     closeConnection();
     setStatus('idle');
+
     if (!leave) findPartner()
   }, [socket, closeConnection]);
   
   // Обработчик кнопки включения камеры
   const handleStartCamera = useCallback(async () => {
-    await startCamera(); // включаем камеру
+    const mediaStream =  await startCamera(); // включаем камеру
     
+
     // Небольшая задержка для гарантии, что стрим готов
     setTimeout(() => {
-      if (stream && status === 'connected') {
-        replaceLocalStream(stream);
+      if (mediaStream && status === 'connected') {
+        replaceLocalStream(mediaStream);
       }
     }, 200);
   }, [startCamera, replaceLocalStream, stream, status]);
@@ -179,30 +178,9 @@ const CameraView = () => {
     }
   }, [stopCamera, status, replaceLocalStream]);
 
+  
   return (
     <div className={s.camera}>
-      {/* Отладочная панель
-      <div style={{
-        position: 'fixed',
-        top: 10,
-        right: 10,
-        background: 'rgba(0,0,0,0.8)',
-        color: 'white',
-        padding: '10px',
-        borderRadius: '5px',
-        fontSize: '12px',
-        zIndex: 1000,
-        fontFamily: 'monospace'
-      }}>
-        <div>Статус: {status}</div>
-        <div>Сокет: {connected ? '✅' : '❌'}</div>
-        <div>Камера: {stream ? '✅' : '❌'}</div>
-        <div>Видео: {isVideo ? '🎥' : '⛔'}</div>
-        <div>Remote: {remoteStream ? '✅' : '❌'}</div>
-        <div>ICE: {iceConnectionState}</div>
-        {error && <div style={{ color: 'red' }}>{error}</div>}
-      </div> */}
-
       <div className={s.camera__container}>
         <video
           ref={videoRef}

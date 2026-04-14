@@ -14,13 +14,16 @@ export const useCamera = () => {
         audio: true
       });
 
+      
       setStream(mediaStream);
       setError(null);
       setIsVideo(true);
 
+      
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
+      return mediaStream;
     } catch (err) {
       setError('Не удалось получить доступ к камере');
       console.error('Camera error:', err);
