@@ -1,7 +1,7 @@
 import useCssClass from "shared/hooks/useCssClass";
-import {TitleProps} from "../types/titleProps";
+import {type TitleProps} from "../types/titleProps";
 import s from "./title.module.scss"
-import HeadingTagType from "shared/types/headingTagType";
+import type HeadingTagType from "shared/types/headingTagType";
 
 
 export default function Title({

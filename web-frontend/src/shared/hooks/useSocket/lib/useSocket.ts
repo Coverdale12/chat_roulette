@@ -39,10 +39,6 @@ export const useSocket = () => {
       }
     });
 
-    socketInstance.on('connected', (data) => {
-      
-    });
-
     setSocket(socketInstance);
 
     return () => {

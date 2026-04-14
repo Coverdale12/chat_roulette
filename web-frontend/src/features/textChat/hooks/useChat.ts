@@ -49,7 +49,7 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
       }]);
     };
 
-    const handleChatAction = ({ from, action, data }: any) => {
+    const handleChatAction = ({ action }: any) => {
       if (action === 'typing') {
         setPartnerTyping(true);
       } else if (action === 'stopped-typing') {

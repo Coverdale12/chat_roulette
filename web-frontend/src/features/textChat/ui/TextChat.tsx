@@ -15,7 +15,7 @@ interface ChatOverlayProps {
 
 const ChatOverlay = ({
   socket, roomId, partnerId, myId,
-  isVisible, onClose
+  isVisible
 }: ChatOverlayProps) => {
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
