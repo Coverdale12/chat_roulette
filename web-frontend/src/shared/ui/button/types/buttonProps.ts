@@ -1,5 +1,7 @@
+
+
 export type ButtonProps = {
-  children: string;
+  children: any;
   onClick?: () => void;
   href?: string;
   width?: "full";

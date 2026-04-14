@@ -11,6 +11,9 @@
   z-index: 100;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
+  &__file-reader{
+    @include visually-hidden;
+  }
   &__header {
     padding: 12px 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -61,7 +64,27 @@
     font-size: rem(30px);
     padding: 20px;
   }
+  &__file{
 
+    &--name{
+      display: flex;
+      align-items: start;
+      width: 100%;
+    }
+    @mixin down-button{
+      font-size: 1rem;
+      margin-block: 0.2rem;
+    }
+
+    &--download{
+      @include down-button;
+      background-color: $col-light;
+      color: $col-blue-dark;
+      &-you{
+        @include down-button;
+      }
+    }
+  }
 
   @mixin message {
     display: flex;
@@ -204,7 +227,7 @@
     color: $col-light;
     background: $col-blue-dark;
     border: none;
-    font-size: 16px;
+    font-size: rem(32px);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -239,6 +262,11 @@
       @include send;
       transition-duration: $transition-duration-button;
       opacity: 0.5;
+    }
+  }
+  &__file{
+    p{
+      text-align: left;
     }
   }
 }
