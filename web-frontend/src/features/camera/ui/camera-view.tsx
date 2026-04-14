@@ -201,7 +201,6 @@ const CameraView = () => {
         <video
           ref={remoteVideoRef}
           autoPlay
-          muted
           playsInline
           className={s.camera__video}
         />
@@ -224,10 +223,10 @@ const CameraView = () => {
 
       <div className={s.camera__controls}>
         <Button onClick={handleStartCamera} disabled={!!stream}>
-          📷 Включить камеру
+          📷 Включить видео
         </Button>
         <Button onClick={handleStopCamera} disabled={!stream}>
-          ⛔ Выключить камеру
+          ⛔ Выключить видео
         </Button>
       </div>
 

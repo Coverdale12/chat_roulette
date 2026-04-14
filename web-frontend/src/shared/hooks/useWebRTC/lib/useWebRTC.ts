@@ -160,6 +160,7 @@ const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
 
     pc.ontrack = (event) => {
       const [stream] = event.streams;
+
       if (stream) {
         setRemoteStream(stream);
 
