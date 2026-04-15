@@ -41,6 +41,10 @@ export const useSocket = () => {
       console.error('❌ Socket connection error:', err.message);
       setError(err.message);
       setConnected(false);
+      if (err.message.includes('Authentication')) {
+        // Перенаправляем на логин
+        window.location.href = '/login';
+      }
     });
 
     socketInstance.on('disconnect', (reason) => {
