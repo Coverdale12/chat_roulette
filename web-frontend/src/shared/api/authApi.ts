@@ -36,7 +36,7 @@ export const register = async (username: string, email: string, password: string
 export const login = async (username: string, password: string) => {
   const csrfToken = localStorage.getItem('csrfToken');
 
-  const response = await fetch(`${apiAuthUrl}/login/`, {
+  const response = await fetch(`${apiAuthUrl}/api/login/`, {
     method: 'POST',
     credentials: 'include',
     headers: {
