@@ -75,8 +75,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # CORS настройки
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # React приложение
-    "http://127.0.0.1:3000",
+    "http://localhost:4173",  # React приложение Production
+    "http://localhost:5173",  # React приложение Dev
+    "http://127.0.0.1:3000",  # Node JS Сервер
 ]
 CORS_ALLOW_CREDENTIALS = True  # Разрешаем куки
 
