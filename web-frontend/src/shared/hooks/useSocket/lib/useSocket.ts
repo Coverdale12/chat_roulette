@@ -8,19 +8,31 @@ export const useSocket = () => {
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  
+  // Получение кук
+  const getSessionId = () => {
+    const match = document.cookie.match(/sessionid=([^;]+)/);
+    return match ? match[1] : null;
+  };
+
   useEffect(() => {
     
     const socketInstance = io(apiUrl, {
       transports: ['websocket', 'polling'],
+      withCredentials: true,
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       timeout: 20000,
-      autoConnect: true
+      autoConnect: true,
+      auth: {
+        sessionId: getSessionId()
+      }
     });
 
     socketInstance.on('connect', () => {
+      console.log('Успешное соединение')
       setConnected(true);
       setError(null);
     });
