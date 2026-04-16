@@ -1,5 +1,10 @@
-import { postData } from "./fetchData";
+import { getData, postData } from "./fetchData";
 
+
+// Получение токена CSRF
+export const getCSRFToken = async () => {
+  return await getData("/api/csrf-token");
+}
 
 // Регистрация
 export const register = async (username: string, email: string, password: string) => {

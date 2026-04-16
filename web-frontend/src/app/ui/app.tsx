@@ -4,6 +4,7 @@ import "./app.scss";
 import MainPage from "pages/main";
 import ChatPage from "pages/chat";
 import AuthPage from "pages/auth";
+import RegisterPage from "pages/register";
 
 // Layout
 import Header from "widgets/header"
@@ -14,9 +15,13 @@ import { Outlet } from "react-router";
 import { Routes, Route } from "react-router";
 
 
+// Авторизация токена
+import { useAuthInit } from "shared/api/hooks/useAuthInit";
+
 
 
 export default function App() {
+  useAuthInit();
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
@@ -24,7 +29,7 @@ export default function App() {
         <Route path="chat" element={<ChatPage />} />
 
         <Route path="login" element={<AuthPage />} />
-
+        <Route path="register" element={<RegisterPage/>} />
       </Route>
     </Routes>
   )
