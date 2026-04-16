@@ -1,6 +1,6 @@
 // components/ChatOverlay.tsx
 import { useState, useRef, useEffect } from 'react';
-import { useChat, type ChatMessage, type FileMessage } from '../hooks/useChat';
+import { useChat } from '../hooks/useChat';
 import { Socket } from 'socket.io-client';
 import s from './TextChat.module.scss';
 import { useMemo } from 'react';
@@ -15,15 +15,6 @@ interface ChatOverlayProps {
   onClose: () => void;
 }
 
-
-type ChatItem = {
-  id: string;
-  type: 'message' | 'file';
-  timestamp: string;
-  data: ChatMessage | FileMessage;
-  from: string;
-  isOwn: boolean;
-};
 
 const ChatOverlay = ({
   socket, roomId, partnerId, myId,
