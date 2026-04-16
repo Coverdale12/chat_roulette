@@ -10,3 +10,8 @@ export const register = async (username: string, email: string, password: string
 export const login = async (username: string, password: string) => {
   return await postData("/api/login/", { username, password })
 };
+
+// Выход из аккаунта
+export const logout = async () => {
+  return await postData("/api/logout/")
+};
