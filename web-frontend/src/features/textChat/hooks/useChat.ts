@@ -1,5 +1,6 @@
-// shared/hooks/useChat.ts
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useAutoScroll } from 'shared/hooks/useAutoScroll';
+
 import { type ChatMessage, type UseChatProps, type FileMessage } from '../types/types';
 
 import downloadFile from 'shared/lib/downloadFile';
@@ -8,45 +9,33 @@ import downloadFile from 'shared/lib/downloadFile';
 
 
 export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
+  
+  // Сообщения
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [partnerTyping, setPartnerTyping] = useState(false);
-
+  // Файлы
+  const [isSendingFile, setIsSendingFile] = useState(false);
+  const [files, setFiles] = useState<FileMessage[]>([]);
 
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Автоскролл к сообщениям
+  const messagesEndRef = useAutoScroll([messages]);
 
-
-  // Файлы
-  const [files, setFiles] = useState<FileMessage[]>([]);
-  const [isSendingFile, setIsSendingFile] = useState(false);
-
-
-  // Авто-скролл к новым сообщениям
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
 
   // Обработка входящих сообщений
   useEffect(() => {
     if (!socket || !roomId) return;
 
+    // Обработчик ВСЕХ сообщений
     const handleMessage = (data: ChatMessage) => {
       setMessages(prev => [...prev, {
         ...data,
-        isOwn: data.from === myId
+        isOwn: data.from === myId && false
       }]);
     };
 
-
-    const handleMessageSent = (data: ChatMessage) => {
-      // Подтверждение отправки — добавляем своё сообщение
-      setMessages(prev => [...prev, {
-        ...data,
-        isOwn: true
-      }]);
-    };
-
+    // Обработчик событий чата (печать пользователя)
     const handleChatAction = ({ action }: any) => {
       if (action === 'typing') {
         setPartnerTyping(true);
@@ -71,15 +60,14 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
       
     };
 
-
     socket.on('message', handleMessage);
-    socket.on('message-sent', handleMessageSent);
+    socket.on('message-sent',handleMessage);
     socket.on('chat-action', handleChatAction);
     socket.on('file-transfer', handleFileTransfer);
 
     return () => {
       socket.off('message', handleMessage);
-      socket.off('message-sent', handleMessageSent);
+      socket.off('message-sent', handleMessage);
       socket.off('chat-action', handleChatAction);
       socket.off('file-transfer', handleFileTransfer);
     };
@@ -88,10 +76,7 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
 
   // 📁 Файлообменник - отправка файла
   const sendFile = useCallback(async (file: File) => {
-    if (!socket || !roomId || !partnerId) {
-      console.error('❌ Нет соединения для отправки файла');
-      return;
-    }
+    if (!socket || !roomId || !partnerId) return;
 
     // Валидация размера (максимум 50MB)
     const maxSize = 50 * 1024 * 1024; // 50MB
