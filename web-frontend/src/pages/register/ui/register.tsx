@@ -1,6 +1,6 @@
 import type React from "react"
 import { useState } from "react";
-import { register } from "shared/api/authApi";
+import { register } from "shared/api/lib/authApi";
 import Title from "shared/ui/title";
 
 
