@@ -84,7 +84,11 @@ CORS_ALLOW_CREDENTIALS = True  # Разрешаем куки
 # CSRF настройки
 CSRF_COOKIE_HTTPONLY = False  # React должен читать CSRF токен
 CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_TRUSTED_ORIGINS = ['http://localhost:3000']
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:4173",  # React приложение Production
+    "http://localhost:5173",  # React приложение Dev
+    "http://127.0.0.1:3000",  # Node JS Сервер
+]
 CSRF_USE_SESSIONS = False  # Храним CSRF в куках
 
 # REST Framework настройки
