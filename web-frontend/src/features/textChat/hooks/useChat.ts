@@ -1,33 +1,11 @@
 // shared/hooks/useChat.ts
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Socket } from 'socket.io-client';
+import { type ChatMessage, type UseChatProps, type FileMessage } from '../types/types';
 
-export interface ChatMessage {
-  id: string;
-  from: string;
-  text: string;
-  timestamp: string;
-  isOwn: boolean;
-}
-
-interface UseChatProps {
-  socket: Socket | null;
-  roomId: string | null;
-  partnerId: string | null;
-  myId: string | null;
-}
+import downloadFile from 'shared/lib/downloadFile';
 
 
-export interface FileMessage {
-  id: string;
-  from: string;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  fileData: string; // base64
-  timestamp: string;
-  isOwn: boolean;
-}
+
 
 export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -39,20 +17,10 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
 
-
   // Файлы
   const [files, setFiles] = useState<FileMessage[]>([]);
   const [isSendingFile, setIsSendingFile] = useState(false);
 
-  // Скачивание файла
-  const downloadFile = useCallback((fileData: string, fileName: string) => {
-    const link = document.createElement('a');
-    link.href = fileData;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }, []);
 
   // Авто-скролл к новым сообщениям
   useEffect(() => {
@@ -101,8 +69,6 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
       
       setFiles(prev => [...prev, fileMessage]);
       
-      // Автоматически скачиваем файл (опционально)
-      // downloadFile(data.fileData, data.fileName);
     };
 
 
@@ -240,22 +206,13 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
     }
   }, [isTyping, handleTyping]);
 
+
   // Очистка чата при новом соединении
   const clearMessages = useCallback(() => {
     setMessages([]);
     setFiles([]);
     setPartnerTyping(false);
   }, []);
-
-  const formatFileSize = useCallback((bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }, []);
-
-
 
   return {
     messages,
@@ -268,7 +225,6 @@ export const useChat = ({ socket, roomId, partnerId, myId }: UseChatProps) => {
     handleInputChange,
     clearMessages,
     downloadFile,
-    formatFileSize,
     messagesEndRef
   };
 };

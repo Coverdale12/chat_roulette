@@ -1,19 +1,12 @@
 // components/ChatOverlay.tsx
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useChat } from '../hooks/useChat';
-import { Socket } from 'socket.io-client';
-import s from './TextChat.module.scss';
-import { useMemo } from 'react';
-import Button from 'shared/ui/button';
+import { type ChatOverlayProps } from '../types/types';
 
-interface ChatOverlayProps {
-  socket: Socket | null;
-  roomId: string | null;
-  partnerId: string | null;
-  myId: string | null;
-  isVisible: boolean;
-  onClose: () => void;
-}
+import Button from 'shared/ui/button';
+import formatFileSize from 'shared/lib/formatFileSize';
+
+import s from './TextChat.module.scss';
 
 
 const ChatOverlay = ({
@@ -31,7 +24,6 @@ const ChatOverlay = ({
     sendMessage,
     sendFile,
     files,
-    formatFileSize,
     downloadFile,
     handleInputChange,
     clearMessages,
@@ -67,12 +59,12 @@ const ChatOverlay = ({
     );
   }, [messages, files])
 
-  // Фокус на поле ввода при открытии
-  useEffect(() => {
-    if (isVisible && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isVisible]);
+  // // Фокус на поле ввода при открытии
+  // useEffect(() => {
+  //   if (isVisible && inputRef.current) {
+  //     inputRef.current.focus();
+  //   }
+  // }, [isVisible]);
 
   // Очистка при смене комнаты
   useEffect(() => {
