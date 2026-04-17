@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-
-
 export interface FieldConfig {
   name: string;
   label: string;
@@ -19,15 +17,28 @@ export interface FormState<T = any> {
   isValid: boolean;
 }
 
+export interface FormProps {
+  onSubmit?: (e: React.FormEvent) => void;
+  children: ReactNode;
+  className?: string;
+  isLoading?: boolean;
+}
+
 export interface UseFormOptions<T> {
   initialValues: T;
   validate?: (values: T) => Partial<Record<keyof T, string>>;
   onSubmit: (values: T) => void | Promise<void>;
+  resetAfterSubmit?: boolean;
 }
 
-export interface FormProps {
-  onSubmit: (e: React.FormEvent) => void;
-  children: ReactNode;
-  className?: string;
-  isLoading?: boolean;
+export interface UseFormWithQueryOptions<T, TData = T> {
+  queryKey?: unknown[];
+  queryFn?: () => Promise<TData>;
+  mutationFn: (data: T) => Promise<any>;
+  initialValues: T;
+  validate?: (values: T) => Partial<Record<keyof T, string>>;
+  onSuccess?: (data: any, variables: T) => void;
+  onError?: (error: Error, variables: T) => void;
+  transformData?: (data: TData) => T;
+  resetAfterSubmit?: boolean;
 }

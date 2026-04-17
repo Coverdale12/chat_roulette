@@ -1,4 +1,4 @@
-import styles from './Entry.module.css';
+import styles from './Entry.module.scss';
 import { type EntryProps } from './Entry.types';
 
 

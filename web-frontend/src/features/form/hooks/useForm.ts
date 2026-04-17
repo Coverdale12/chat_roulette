@@ -1,19 +1,38 @@
 // features/form/hooks/useForm.ts
-import { useState, useCallback, type ChangeEvent, type FocusEvent } from 'react';
-import { type UseFormOptions, type FormState } from '../types/form.types';
+import { useState, useCallback, type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
+import { type  UseFormOptions } from '../types/form.types';
 
 export const useForm = <T extends Record<string, any>>({
   initialValues,
   validate,
   onSubmit,
+  resetAfterSubmit = false,
 }: UseFormOptions<T>) => {
-  const [state, setState] = useState<FormState<T>>({
+  // Используем ref для отслеживания монтирования
+  const isMounted = useRef(true);
+  const initialValuesRef = useRef(initialValues);
+  
+  const [state, setState] = useState({
     values: initialValues,
     errors: {} as Partial<Record<keyof T, string>>,
     touched: {} as Partial<Record<keyof T, boolean>>,
     isSubmitting: false,
     isValid: true,
   });
+
+  // Обновляем ref при изменении initialValues
+  useEffect(() => {
+    initialValuesRef.current = initialValues;
+  }, [initialValues]);
+
+  // Синхронизация с external initialValues - ТОЛЬКО при монтировании
+  useEffect(() => {
+    // Обновляем только при первом рендере или если initialValues изменились ДО монтирования
+    if (JSON.stringify(state.values) !== JSON.stringify(initialValues)) {
+      setState(prev => ({ ...prev, values: initialValues }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Пустой массив зависимостей - запускаем только один раз
 
   const validateForm = useCallback(() => {
     if (!validate) return true;
@@ -76,11 +95,22 @@ export const useForm = <T extends Record<string, any>>({
       setState(prev => ({ ...prev, isSubmitting: true }));
       try {
         await onSubmit(state.values);
+        if (resetAfterSubmit) {
+          setState(prev => ({ 
+            ...prev, 
+            values: initialValuesRef.current,
+            errors: {},
+            touched: {},
+            isSubmitting: false,
+          }));
+        }
       } finally {
-        setState(prev => ({ ...prev, isSubmitting: false }));
+        if (isMounted.current) {
+          setState(prev => ({ ...prev, isSubmitting: false }));
+        }
       }
     }
-  }, [state.values, state.isSubmitting, validateForm, onSubmit]);
+  }, [state.values, state.isSubmitting, validateForm, onSubmit, resetAfterSubmit]);
 
   const setFieldValue = useCallback((name: keyof T, value: any) => {
     setState(prev => ({
@@ -104,13 +134,20 @@ export const useForm = <T extends Record<string, any>>({
 
   const resetForm = useCallback(() => {
     setState({
-      values: initialValues,
+      values: initialValuesRef.current,
       errors: {} as Partial<Record<keyof T, string>>,
       touched: {} as Partial<Record<keyof T, boolean>>,
       isSubmitting: false,
       isValid: true,
     });
-  }, [initialValues]);
+  }, []);
+
+  // Очистка при размонтировании
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   return {
     values: state.values,
