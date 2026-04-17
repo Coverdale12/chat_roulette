@@ -240,7 +240,7 @@ const CameraView = () => {
         </Button>
         <Button
           onClick={() => leaveChat(true)}
-          disabled={status !== 'connected'}
+          disabled={status === "idle"}
         >
           🚪 Завершить
         </Button>
