@@ -29,7 +29,7 @@ const sessionCache = new Map();
 
 async function verifySession(sessionId) {
   if (!sessionId) return null;
-  
+
   if (sessionCache.has(sessionId)) {
     const cached = sessionCache.get(sessionId);
     if (cached.expires > Date.now()) {
@@ -37,16 +37,16 @@ async function verifySession(sessionId) {
     }
     sessionCache.delete(sessionId);
   }
-  
+
   try {
     const response = await axios.get('http://localhost:8000/api/check-auth/', {
-      headers: { 
+      headers: {
         'Cookie': `sessionid=${sessionId}`,
         'Content-Type': 'application/json'
       },
       timeout: 3000
     });
-    
+
     if (response.data.isAuthenticated) {
       sessionCache.set(sessionId, {
         data: response.data,
@@ -64,17 +64,17 @@ async function verifySession(sessionId) {
 // Middleware для HTTP
 async function authMiddleware(req, res, next) {
   const sessionId = req.cookies.sessionid;
-  
+
   if (!sessionId) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  
+
   const auth = await verifySession(sessionId);
-  
+
   if (!auth || !auth.isAuthenticated) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  
+
   req.user = auth.user;
   next();
 }
@@ -116,116 +116,122 @@ io.use(async (socket, next) => {
     const match = socket.handshake.headers.cookie.match(/sessionid=([^;]+)/);
     if (match) sessionId = match[1];
   }
-  
+
   if (!sessionId) {
     return next(new Error('Authentication required'));
   }
-  
+
   const auth = await verifySession(sessionId);
-  
+
   if (!auth || !auth.isAuthenticated) {
     return next(new Error('Authentication failed'));
   }
-  
+
   socket.user = auth.user;
   socket.sessionId = sessionId;
-  
+
   console.log(`✅ Авторизован: ${socket.user.username} (${socket.id})`);
   next();
 });
 
 io.on('connection', (socket) => {
   const username = socket.user?.username || 'Unknown';
-  
+
   console.log(`🔌 Подключился: ${username} (${socket.id})`);
-  
+
   // Отправляем подтверждение подключения с данными пользователя
-  socket.emit('connected', { 
+  socket.emit('connected', {
     socketId: socket.id,
     user: socket.user
   });
 
   // ========== ПОИСК СОБЕСЕДНИКА ==========
   socket.on('find-partner', () => {
-    console.log(`🔍 ${username} ищет собеседника...`);
-    
+    const userId = socket.user.id;
+    const username = socket.user.username;
+
+    console.log(`🔍 ${username} (${userId}) ищет собеседника...`);
+
     // Проверка: не в чате ли уже
     if (userToRoom.has(socket.id)) {
       socket.emit('error', { message: 'Вы уже в чате' });
       return;
     }
-    
-    // Удаляем из очереди, если был
+
+    // Проверка: нет ли уже другой вкладки этого пользователя в очереди
+    const userInQueue = waitingUsers.some(u => u.userId === userId);
+    if (userInQueue) {
+      socket.emit('error', { message: 'У вас уже есть активный поиск в другой вкладке' });
+      return;
+    }
+
+    // Удаляем текущий сокет из очереди (на всякий случай)
     const existingIndex = waitingUsers.findIndex(u => u.id === socket.id);
     if (existingIndex !== -1) {
       waitingUsers.splice(existingIndex, 1);
     }
-    
-    if (waitingUsers.length > 0) {
-      // Берем первого из очереди (и убеждаемся, что это не тот же пользователь)
-      let partnerIndex = waitingUsers.findIndex(u => u.id !== socket.id);
-      
-      if (partnerIndex === -1) {
-        // Нет других пользователей
-        waitingUsers.push({
-          id: socket.id,
-          socket: socket,
-          user: socket.user
-        });
-        socket.emit('waiting', { message: 'Ожидание собеседника...' });
-        console.log(`📝 ${username} добавлен в очередь (нет других)`);
-        return;
-      }
-      
+
+    // 🔥 КЛЮЧЕВОЕ: ищем партнера с ДРУГИМ userId
+    const partnerIndex = waitingUsers.findIndex(u => u.userId !== userId);
+
+    if (partnerIndex !== -1) {
+      // Нашли партнера
       const partner = waitingUsers[partnerIndex];
       waitingUsers.splice(partnerIndex, 1);
-      
+
       const roomId = `${socket.id}-${partner.id}`;
-      
+
       console.log(`✨ СОЗДАНА КОМНАТА: ${roomId}`);
-      console.log(`   👤 ${username} (${socket.id})`);
-      console.log(`   👤 ${partner.user.username} (${partner.id})`);
-      
-      // Создаем комнату в Socket.IO
+      console.log(`   👤 ${username} (${userId})`);
+      console.log(`   👤 ${partner.user.username} (${partner.userId})`);
+
+      // Создаем комнату
       socket.join(roomId);
       partner.socket.join(roomId);
-      
+
       // Сохраняем информацию о комнате
       activeRooms.set(roomId, {
         id: roomId,
         participants: [socket.id, partner.id],
-        users: [socket.user, partner.user],
+        users: [userId, partner.userId],
         createdAt: Date.now()
       });
-      
+
       userToRoom.set(socket.id, roomId);
       userToRoom.set(partner.id, roomId);
-      
+
       // Уведомляем обоих участников
       io.to(socket.id).emit('chat-started', {
         roomId,
         partnerId: partner.id,
         partner: partner.user
       });
-      
+
       io.to(partner.id).emit('chat-started', {
         roomId,
         partnerId: socket.id,
         partner: socket.user
       });
-      
+
     } else {
-      // Добавляем в очередь ожидания
+      // Нет партнера - добавляем в очередь
       waitingUsers.push({
         id: socket.id,
         socket: socket,
-        user: socket.user
+        user: socket.user,
+        userId: userId,      // 🔥 Для проверки на дубликаты
+        joinedAt: Date.now()
       });
-      socket.emit('waiting', { message: 'Ожидание собеседника...' });
+
+      socket.emit('waiting', {
+        message: 'Ожидание собеседника...',
+        queueSize: waitingUsers.length
+      });
+
       console.log(`📝 ${username} добавлен в очередь. Всего: ${waitingUsers.length}`);
     }
   });
-  
+
   // ========== ОТМЕНА ПОИСКА ==========
   socket.on('cancel-search', () => {
     const index = waitingUsers.findIndex(u => u.id === socket.id);
@@ -239,18 +245,18 @@ io.on('connection', (socket) => {
   // ========== ПЕРЕДАЧА WEBRTC СИГНАЛОВ ==========
   socket.on('signal', ({ to, signal }) => {
     const roomId = userToRoom.get(socket.id);
-    
+
     if (!roomId) {
       console.log(`⚠️ ${username} не в комнате, но пытается отправить сигнал`);
       return;
     }
-    
+
     const room = activeRooms.get(roomId);
     if (!room || !room.participants.includes(to)) {
       console.log(`⚠️ ${username} пытается отправить сигнал не своему партнеру`);
       return;
     }
-    
+
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
       targetSocket.emit('signal', {
@@ -263,81 +269,81 @@ io.on('connection', (socket) => {
       console.log(`❌ Сокет ${to} не найден`);
     }
   });
-  
+
   // ========== ВЫХОД ИЗ ЧАТА ==========
   socket.on('leave-chat', () => {
     console.log(`🚪 ${username} выходит из чата`);
-    
+
     const roomId = userToRoom.get(socket.id);
-    
+
     if (roomId) {
       const room = activeRooms.get(roomId);
-      
+
       if (room) {
         const partnerId = room.participants.find(id => id !== socket.id);
         const partnerSocket = partnerId ? io.sockets.sockets.get(partnerId) : null;
-        
+
         // Уведомляем партнера
         if (partnerSocket) {
-          partnerSocket.emit('partner-left', { 
-            message: `${username} покинул чат` 
+          partnerSocket.emit('partner-left', {
+            message: `${username} покинул чат`
           });
         }
-        
+
         // Удаляем из комнаты
         socket.leave(roomId);
         if (partnerSocket) {
           partnerSocket.leave(roomId);
         }
-        
+
         // Очищаем данные
         activeRooms.delete(roomId);
         userToRoom.delete(socket.id);
         if (partnerId) userToRoom.delete(partnerId);
-        
+
         console.log(`  Комната ${roomId} закрыта`);
       } else {
         userToRoom.delete(socket.id);
       }
     }
   });
-  
+
   // ========== ОТКЛЮЧЕНИЕ ПОЛЬЗОВАТЕЛЯ ==========
-  socket.on('disconnect', (reason) => {
-    console.log(`❌ ${username} отключился: ${reason}`);
-    
-    // Удаляем из очереди ожидания
-    const index = waitingUsers.findIndex(u => u.id === socket.id);
-    if (index !== -1) {
-      waitingUsers.splice(index, 1);
-      console.log(`  Удален из очереди, осталось: ${waitingUsers.length}`);
-    }
-    
-    // Обрабатываем активный чат
-    const roomId = userToRoom.get(socket.id);
-    if (roomId) {
-      const room = activeRooms.get(roomId);
-      if (room) {
-        const partnerId = room.participants.find(id => id !== socket.id);
-        const partnerSocket = partnerId ? io.sockets.sockets.get(partnerId) : null;
-        
-        if (partnerSocket) {
-          partnerSocket.emit('partner-left', { 
-            message: `${username} отключился` 
-          });
-          userToRoom.delete(partnerId);
-        }
-        
-        activeRooms.delete(roomId);
-      }
-      userToRoom.delete(socket.id);
-    }
-  });
+  // Отключение пользователя
+socket.on('disconnect', (reason) => {
+  console.log(`❌ ${socket.user?.username} отключился: ${reason}`);
   
+  // Удаляем из очереди (по socket.id)
+  const queueIndex = waitingUsers.findIndex(u => u.id === socket.id);
+  if (queueIndex !== -1) {
+    waitingUsers.splice(queueIndex, 1);
+  }
+  
+  // Обрабатываем активный чат
+  const roomId = userToRoom.get(socket.id);
+  if (roomId) {
+    const room = activeRooms.get(roomId);
+    if (room) {
+      const partnerId = room.participants.find(id => id !== socket.id);
+      const partnerSocket = partnerId ? io.sockets.sockets.get(partnerId) : null;
+      
+      if (partnerSocket) {
+        partnerSocket.emit('partner-left', { 
+          message: `${socket.user?.username} отключился` 
+        });
+        userToRoom.delete(partnerId);
+      }
+      
+      activeRooms.delete(roomId);
+    }
+    userToRoom.delete(socket.id);
+  }
+});
+
   // ========== ОБРАБОТКА СООБЩЕНИЙ (ЧАТ) ==========
   socket.on('message', ({ to, message, roomId }) => {
     console.log(`💬 Сообщение от ${username} к ${to}:`, message.substring(0, 50) + '...');
-    
+
     // Валидация: пользователь должен быть в комнате
     const currentRoomId = userToRoom.get(socket.id);
     if (!currentRoomId || currentRoomId !== roomId) {
@@ -345,7 +351,7 @@ io.on('connection', (socket) => {
       socket.emit('error', { message: 'Ошибка: вы не в этой комнате' });
       return;
     }
-    
+
     const messageData = {
       id: Date.now().toString(),
       from: socket.id,
@@ -356,7 +362,7 @@ io.on('connection', (socket) => {
       text: message,
       timestamp: new Date().toISOString()
     };
-    
+
     // Отправляем получателю
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
@@ -366,20 +372,20 @@ io.on('connection', (socket) => {
       console.log(`❌ Получатель ${to} не найден`);
       socket.emit('error', { message: 'Собеседник отключился' });
     }
-    
+
     // Отправляем подтверждение отправителю
     socket.emit('message-sent', messageData);
   });
-  
+
   // ========== ТИПИЗИРОВАННЫЕ СООБЩЕНИЯ (печатает, эмодзи и т.д.) ==========
   socket.on('chat-action', ({ to, action, roomId, data }) => {
     const currentRoomId = userToRoom.get(socket.id);
     if (!currentRoomId || currentRoomId !== roomId) {
       return;
     }
-    
+
     console.log(`🎭 ${username}: ${action}`);
-    
+
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
       targetSocket.emit('chat-action', {
@@ -394,11 +400,11 @@ io.on('connection', (socket) => {
       });
     }
   });
-  
+
   // ========== ПЕРЕСЫЛКА ФАЙЛОВ ==========
   socket.on('file-transfer', ({ to, fileData, fileName, fileType, fileSize, roomId }) => {
     console.log(`📁 Файл от ${username} к ${to}: ${fileName} (${fileSize} bytes)`);
-    
+
     // Валидация: пользователь должен быть в комнате
     const currentRoomId = userToRoom.get(socket.id);
     if (!currentRoomId || (roomId && currentRoomId !== roomId)) {
@@ -406,7 +412,7 @@ io.on('connection', (socket) => {
       socket.emit('file-error', { message: 'Ошибка: вы не в комнате' });
       return;
     }
-    
+
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
       targetSocket.emit('file-transfer', {
@@ -427,14 +433,14 @@ io.on('connection', (socket) => {
       socket.emit('file-error', { message: 'Собеседник отключился' });
     }
   });
-  
+
   // ========== ЗАПРОС НА ПЕРЕДАЧУ ФАЙЛА ==========
   socket.on('request-file', ({ to, fileId, roomId }) => {
     const currentRoomId = userToRoom.get(socket.id);
     if (!currentRoomId || currentRoomId !== roomId) {
       return;
     }
-    
+
     const targetSocket = io.sockets.sockets.get(to);
     if (targetSocket) {
       targetSocket.emit('file-requested', {
