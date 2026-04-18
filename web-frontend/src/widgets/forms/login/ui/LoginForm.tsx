@@ -2,10 +2,18 @@ import { useFormWithQuery, Form } from "features/form";
 import Entry from "shared/ui/entry";
 import Button from "shared/ui/button";
 
-import { validateLoginForm } from "../lib/validateLoginForm";
 import { type LoginFormValues } from "../types/LoginFormValues.types";
 
 import { login } from "shared/api/lib/authApi";
+
+import IsAuth from "widgets/is-auth/ui/IsAuth";
+import Title from "shared/ui/title";
+
+import s from "./LoginForm.module.scss"
+
+
+
+
 
 
 export const LoginForm: React.FC = () => {
@@ -22,25 +30,31 @@ export const LoginForm: React.FC = () => {
 			const result =  await login(data.username, data.password)
 			return result
 		},
-		
+
 		initialValues: {
 			username: '',
 			password: '',
 		},
-
-		validate: validateLoginForm,
-
+		validate: (values: LoginFormValues) => {
+			const errors: Partial<Record<keyof LoginFormValues, string>> = {};
+		
+			if (!values.username.trim()) errors.username = 'Введите имя пользователя или адрес эл. почты!';
+			if (!values.password.trim()) errors.password = 'Введите пароль!';
+		
+			return errors;
+		},
 		onSuccess: (data) => {
 			console.log("Успешный вход!", data);
 		},
-
 		onError: (error) => {
 			console.error("Ошибка авторизации", error);
 		},
 	});
 	
+
 	return (
-		<Form onSubmit={handleSubmit} isLoading={isSubmitting}>
+		<Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
+			<Title>Авторизация</Title>
 			<Entry 
 				id="username"
 				name="username"
@@ -51,11 +65,11 @@ export const LoginForm: React.FC = () => {
 				touched={touched.username}
 				onChange={handleChange}
 				onBlur={handleBlur}
-				placeholder="Имя пользователя или адрес эл. почты"
+				placeholder="Имя пользователя"
 				required
 				autoComplete="username"
 			/>
-
+			
 			<Entry
 				id="password"
 				name="password"
@@ -70,6 +84,7 @@ export const LoginForm: React.FC = () => {
 				required
 				autoComplete="current-password"
 			/>
+			<IsAuth />
 			<Button typeButton="submit"
 				disabled={isSubmitting}>
 				{isSubmitting ? 'Загрузка...' : 'Войти'}

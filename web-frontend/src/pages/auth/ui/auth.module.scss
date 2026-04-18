@@ -1,0 +1,13 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+
+
+.content{
+  @include flexible(row, center, center);
+}
+
+.section{
+  padding-inline: 1rem;
+  @include flexible(row, center, center);
+}

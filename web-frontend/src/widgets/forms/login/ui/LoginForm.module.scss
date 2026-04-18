@@ -1,0 +1,13 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+.form{
+  display: flex;
+  margin-inline: auto;
+  padding-top: 1rem;
+  max-width: rem(500px);
+  
+  [type="sumbit"]{
+    text-align: center;
+  }
+}

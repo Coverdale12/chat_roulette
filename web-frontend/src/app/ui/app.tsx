@@ -39,9 +39,8 @@ function Layout() {
   return (
     <>
       <Header />
-      <main className="content">
-        <Outlet />
-      </main>
+      <Outlet />
+      
     </>
   )
 }
