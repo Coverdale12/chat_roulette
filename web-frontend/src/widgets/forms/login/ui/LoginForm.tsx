@@ -1,13 +1,14 @@
 import { useFormWithQuery, Form } from "features/form";
-import Entry from "shared/ui/entry";
-import Button from "shared/ui/button";
-
-import { type LoginFormValues } from "../types/LoginFormValues.types";
+import { useNavigate } from "react-router";
 
 import { login } from "shared/api/lib/authApi";
 
 import IsAuth from "widgets/is-auth/ui/IsAuth";
 import Title from "shared/ui/title";
+import Entry from "shared/ui/entry";
+import Button from "shared/ui/button";
+
+import { type LoginFormValues } from "../types/LoginFormValues.types";
 
 import s from "./LoginForm.module.scss"
 
@@ -16,7 +17,10 @@ import s from "./LoginForm.module.scss"
 
 
 
+
 export const LoginForm: React.FC = () => {
+	const navigate = useNavigate();
+
 	const {
 		values,
 		errors,
@@ -43,8 +47,8 @@ export const LoginForm: React.FC = () => {
 		
 			return errors;
 		},
-		onSuccess: (data) => {
-			console.log("Успешный вход!", data);
+		onSuccess: () => {
+			navigate("/chat")
 		},
 		onError: (error) => {
 			console.error("Ошибка авторизации", error);
@@ -54,7 +58,7 @@ export const LoginForm: React.FC = () => {
 
 	return (
 		<Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
-			<Title>Авторизация</Title>
+			<Title className={s.form__title}>Авторизация</Title>
 			<Entry 
 				id="username"
 				name="username"
@@ -85,6 +89,7 @@ export const LoginForm: React.FC = () => {
 				autoComplete="current-password"
 			/>
 			<IsAuth />
+			
 			<Button typeButton="submit"
 				disabled={isSubmitting}>
 				{isSubmitting ? 'Загрузка...' : 'Войти'}

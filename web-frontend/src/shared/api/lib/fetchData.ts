@@ -1,8 +1,19 @@
 import axios from "axios";
 import { apiAuthUrl } from "app/constants/apiUrl";
 
+// Создаем кастомный класс ошибки
+export class ApiError extends Error {
+  public statusCode?: number;
+  public originalError?: unknown;
 
-// Общая функция для обработки запросов
+  constructor(message: string, statusCode?: number, originalError?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.statusCode = statusCode;
+    this.originalError = originalError;
+  }
+}
+
 const makeRequest = async <T>(
   method: 'get' | 'post' | 'put' | 'delete',
   url: string,
@@ -10,11 +21,8 @@ const makeRequest = async <T>(
 ): Promise<T> => {
   try {
     let response;
-
-    // Получение токена из LocalStorage
     const csrfToken = localStorage.getItem('csrfToken');
-    // Создание конфига для отправки
-    const options = {withCredentials: true ,headers: {"X-CSRFToken": csrfToken}}
+    const options = { withCredentials: true, headers: { "X-CSRFToken": csrfToken } }
 
     switch (method) {
       case 'get':
@@ -33,15 +41,34 @@ const makeRequest = async <T>(
     return response.data;
   } catch (err) {
     if (axios.isAxiosError(err)) {
+      // Network Error
       if (err.message === 'Network Error') {
-        throw new Error("Ошибка подключения к серверу!");
+        throw new ApiError("Ошибка подключения к серверу!", 0, err);
       }
+      
+      // 403 Forbidden
+      if (err.response?.status === 403) {
+        throw new ApiError("Доступ к ресурсу запрещен!", 403, err);
+      }
+      
+      // Другие HTTP ошибки
+      if (err.response?.status) {
+        throw new ApiError(
+          err.response?.data?.message || "Ошибка запроса",
+          err.response.status,
+          err
+        );
+      }
+      
+      // Axios ошибки без ответа
+      throw new ApiError(`Axios Error: ${err.message}`, undefined, err);
     }
-    throw new Error(`Error! ${err}`);
+    
+    // Неизвестная ошибка
+    throw new ApiError(`Неизвестная ошибка: ${err}`, undefined, err);
   }
 }
 
-// Функции-обертки
 export const getData = async <T>(url: string): Promise<T> => makeRequest('get', url);
 export const postData = async <T, D = any>(url: string, data?: D): Promise<T> => makeRequest('post', url, data);
 export const putData = async <T, D = any>(url: string, data?: D): Promise<T> => makeRequest('put', url, data);

@@ -5,9 +5,13 @@
   display: flex;
   margin-inline: auto;
   padding-top: 1rem;
-  max-width: rem(500px);
+  max-width: rem(450px);
   
   [type="sumbit"]{
     text-align: center;
+  }
+
+  &__title{
+    margin-bottom: 2rem;
   }
 }

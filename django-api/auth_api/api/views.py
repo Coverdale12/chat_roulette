@@ -58,7 +58,7 @@ class LogoutView(APIView):
     """Выход из системы"""
     permission_classes = [IsAuthenticated]
     
-    def post(self, request):
+    def get(self, request):
         logout(request)
         return Response({'message': 'Выход выполнен успешно'})
 
