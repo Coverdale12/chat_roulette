@@ -7,41 +7,41 @@ import { type LoginFormValues } from "../types/LoginFormValues.types";
 
 import { login } from "shared/api/lib/authApi";
 
+
 export const LoginForm: React.FC = () => {
 	const {
 		values,
-    errors,
-    touched,
-    isSubmitting,
-    handleChange,
-    handleBlur,
-    handleSubmit,
+		errors,
+		touched,
+		isSubmitting,
+		handleChange,
+		handleBlur,
+		handleSubmit,
 	} = useFormWithQuery<LoginFormValues>({
-    mutationFn: async (data: LoginFormValues) => {
-			login(data.username, data.password)
-				.then(data => data)
-				.catch(err => err)
+		mutationFn: async (data: LoginFormValues) => {
+			const result =  await login(data.username, data.password)
+			return result
+		},
+		
+		initialValues: {
+			username: '',
+			password: '',
 		},
 
-    initialValues: {
-      username: '',
-      password: '',
-    },
+		validate: validateLoginForm,
 
-    validate: validateLoginForm,
+		onSuccess: (data) => {
+			console.log("Успешный вход!", data);
+		},
 
-    onSuccess: (data) => {
-      console.log("Успешный вход!", data);
-    },
-
-    onError: (error) => {
-      console.error("Ошибка авторизации", error);
-    },
+		onError: (error) => {
+			console.error("Ошибка авторизации", error);
+		},
 	});
-
+	
 	return (
 		<Form onSubmit={handleSubmit} isLoading={isSubmitting}>
-			<Entry
+			<Entry 
 				id="username"
 				name="username"
 				label="Введите логин:"
@@ -70,9 +70,9 @@ export const LoginForm: React.FC = () => {
 				required
 				autoComplete="current-password"
 			/>
-			<Button typeButton="submit" 
+			<Button typeButton="submit"
 				disabled={isSubmitting}>
-					{isSubmitting ? 'Загрузка...' : 'Войти'}
+				{isSubmitting ? 'Загрузка...' : 'Войти'}
 			</Button>
 		</Form>
 	);

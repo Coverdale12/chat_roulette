@@ -1,6 +1,5 @@
-// features/form/hooks/useForm.ts
 import { useState, useCallback, type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
-import { type  UseFormOptions } from '../types/form.types';
+import { type UseFormOptions } from '../types/form.types';
 
 export const useForm = <T extends Record<string, any>>({
   initialValues,
@@ -8,7 +7,6 @@ export const useForm = <T extends Record<string, any>>({
   onSubmit,
   resetAfterSubmit = false,
 }: UseFormOptions<T>) => {
-  // Используем ref для отслеживания монтирования
   const isMounted = useRef(true);
   const initialValuesRef = useRef(initialValues);
   
@@ -20,19 +18,23 @@ export const useForm = <T extends Record<string, any>>({
     isValid: true,
   });
 
-  // Обновляем ref при изменении initialValues
   useEffect(() => {
     initialValuesRef.current = initialValues;
   }, [initialValues]);
 
-  // Синхронизация с external initialValues - ТОЛЬКО при монтировании
   useEffect(() => {
-    // Обновляем только при первом рендере или если initialValues изменились ДО монтирования
     if (JSON.stringify(state.values) !== JSON.stringify(initialValues)) {
       setState(prev => ({ ...prev, values: initialValues }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Пустой массив зависимостей - запускаем только один раз
+  }, []);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const validateForm = useCallback(() => {
     if (!validate) return true;
@@ -71,17 +73,17 @@ export const useForm = <T extends Record<string, any>>({
       },
     }));
     
-    // Валидация при потере фокуса
     if (validate) {
       const errors = validate(state.values);
       setState(prev => ({ ...prev, errors }));
     }
   }, [validate, state.values]);
 
+  // ✅ ИСПРАВЛЕННЫЙ handleSubmit
   const handleSubmit = useCallback(async (e?: React.FormEvent) => {
     e?.preventDefault();
     
-    // Отмечаем все поля как touched
+    
     const allTouched = Object.keys(state.values).reduce((acc, key) => {
       acc[key as keyof T] = true;
       return acc;
@@ -93,23 +95,29 @@ export const useForm = <T extends Record<string, any>>({
     
     if (isValid && !state.isSubmitting) {
       setState(prev => ({ ...prev, isSubmitting: true }));
+      
       try {
         await onSubmit(state.values);
+        
         if (resetAfterSubmit) {
           setState(prev => ({ 
             ...prev, 
             values: initialValuesRef.current,
             errors: {},
             touched: {},
-            isSubmitting: false,
           }));
         }
+      } catch (error) {
+        // Ошибка уже обработана в mutation.onError
       } finally {
+        // ✅ ВАЖНО: Сбрасываем isSubmitting в любом случае
         if (isMounted.current) {
           setState(prev => ({ ...prev, isSubmitting: false }));
         }
       }
     }
+    
+  
   }, [state.values, state.isSubmitting, validateForm, onSubmit, resetAfterSubmit]);
 
   const setFieldValue = useCallback((name: keyof T, value: any) => {
@@ -140,13 +148,6 @@ export const useForm = <T extends Record<string, any>>({
       isSubmitting: false,
       isValid: true,
     });
-  }, []);
-
-  // Очистка при размонтировании
-  useEffect(() => {
-    return () => {
-      isMounted.current = false;
-    };
   }, []);
 
   return {

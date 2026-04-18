@@ -75,6 +75,7 @@ export const useFormWithQuery = <T extends Record<string, any>, TData = T>({
 
   return {
     ...form,
+    isSubmitting: mutation.isPending || form.isSubmitting,
     isLoadingData: queryKey ? isLoadingData : false, // Если нет queryKey - загрузки нет
     isSaving: mutation.isPending,
     saveError: mutation.error,
