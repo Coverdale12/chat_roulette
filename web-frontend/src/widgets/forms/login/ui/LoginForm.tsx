@@ -13,13 +13,12 @@ import { type LoginFormValues } from "../types/LoginFormValues.types";
 import s from "./LoginForm.module.scss"
 
 import { handleServerErrors } from "widgets/forms/register/lib/validate";
-import { useState } from "react";
+
 
 
 
 export const LoginForm: React.FC = () => {
 	const navigate = useNavigate();
-	const [formError, setFormError] = useState();
 
 	const {
 		values,
