@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 
+
 urlpatterns = [
     path('csrf-token/', views.CSRFTokenView.as_view(), name='csrf_token'),
     path('register/', views.RegisterView.as_view(), name='register'),

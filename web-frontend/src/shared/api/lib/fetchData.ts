@@ -14,19 +14,60 @@ export class ApiError extends Error {
   }
 }
 
+// 🔥 Функция получения CSRF токена из куки
+const getCSRFTokenFromCookie = (): string | null => {
+  const cookieName = 'csrftoken';
+  let cookieValue = null;
+  
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, cookieName.length + 1) === (cookieName + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(cookieName.length + 1));
+        break;
+      }
+    }
+  }
+  
+  return cookieValue;
+};
+
+// 🔥 Функция обновления CSRF токена
+const refreshCSRFToken = async (): Promise<void> => {
+  try {
+    await axios.get(apiAuthUrl + '/api/csrf-token/', {
+      withCredentials: true,
+    });
+  } catch (error) {
+    console.error('Failed to refresh CSRF token:', error);
+  }
+};
+
+// 🔥 Основная функция запроса с автоматическим обновлением CSRF
 const makeRequest = async <T>(
   method: 'get' | 'post' | 'put' | 'delete',
   url: string,
-  data?: any
+  data?: any,
+  retryCount: number = 0
 ): Promise<T> => {
   try {
-    let response;
-    const csrfToken = localStorage.getItem('csrfToken');
-    const options = {
+    // 🔥 Берем свежий CSRF токен из куки при КАЖДОМ запросе
+    const csrfToken = getCSRFTokenFromCookie();
+    
+    const options: any = {
       withCredentials: true,
-      headers: { "X-CSRFToken": csrfToken }
+      headers: {
+        'Content-Type': 'application/json',
+      }
     };
-
+    
+    // Добавляем CSRF токен только для мутирующих методов
+    if (['post', 'put', 'delete'].includes(method) && csrfToken) {
+      options.headers['X-CSRFToken'] = csrfToken;
+    }
+    
+    let response;
     switch (method) {
       case 'get':
         response = await axios.get(apiAuthUrl + url, options);
@@ -45,15 +86,19 @@ const makeRequest = async <T>(
     return response.data;
     
   } catch (err) {
-    
-    
     if (axios.isAxiosError(err)) {
-      // ✅ Сохраняем информацию об ответе сервера
       const status = err.response?.status;
       const responseData = err.response?.data;
       const statusText = err.response?.statusText;
       
-  
+      // 🔥 Если CSRF ошибка и не было повторного запроса - обновляем токен и повторяем
+      if (status === 403 && retryCount === 0) {
+        console.log('CSRF token expired, refreshing...');
+        await refreshCSRFToken();
+        // Повторяем запрос с новым токеном
+        return makeRequest(method, url, data, retryCount + 1);
+      }
+      
       // Ошибка сети
       if (err.message === 'Network Error') {
         throw new ApiError("Ошибка подключения к серверу!", 0, null);
@@ -61,7 +106,6 @@ const makeRequest = async <T>(
       
       // Ошибка от сервера с ответом
       if (responseData) {
-        // Формируем сообщение об ошибке из ответа сервера
         let errorMessage = "Ошибка запроса";
         
         if (typeof responseData === 'string') {
@@ -73,21 +117,23 @@ const makeRequest = async <T>(
         } else if (responseData.error) {
           errorMessage = responseData.error;
         } else if (responseData.username) {
-          errorMessage = responseData.username;
+          errorMessage = Array.isArray(responseData.username) 
+            ? responseData.username[0] 
+            : responseData.username;
         } else if (responseData.email) {
-          errorMessage = responseData.email;
+          errorMessage = Array.isArray(responseData.email) 
+            ? responseData.email[0] 
+            : responseData.email;
         } else {
           errorMessage = statusText || `Ошибка ${status}`;
         }
-        // ✅ Создаем ошибку с полным контекстом
+        
         throw new ApiError(errorMessage, status, responseData);
       }
       
-      // Ошибка без ответа от сервера
       throw new ApiError(err.message || "Ошибка запроса", status, null);
     }
     
-    // Неизвестная ошибка
     throw new ApiError(`Неизвестная ошибка: ${err}`, 500, null);
   }
 };

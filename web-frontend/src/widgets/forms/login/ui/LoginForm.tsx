@@ -1,7 +1,7 @@
 import { useFormWithQuery, Form } from "features/form";
 import { useNavigate } from "react-router";
 
-import { login } from "shared/api/lib/authApi";
+import { login, getCSRFToken } from "shared/api/lib/authApi";
 
 import IsAuth from "widgets/is-auth/ui/IsAuth";
 import Title from "shared/ui/title";
@@ -46,8 +46,9 @@ export const LoginForm: React.FC = () => {
 		
 			return errors;
 		},
-		onSuccess: () => {
+		onSuccess: async () => {
 			navigate("/chat")
+			await getCSRFToken()
 		},
 		onError: (error) => {
 			handleServerErrors<LoginFormValues>(

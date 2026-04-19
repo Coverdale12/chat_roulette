@@ -18,5 +18,5 @@ export const login = async (username_or_email: string, password: string) => {
 
 // Выход из аккаунта
 export const logout = async () => {
-  return await getData("/api/logout/")
+  return await postData("/api/logout/")
 };
