@@ -6,16 +6,29 @@ import type { User } from "entities/user/user.type";
 import s from "./IsAuth.module.scss"
 
 
+type IsAuthProps = {
+  type?: "register" | "login"
+}
+
 const getUserData = async () => {
   return await getData<User>("/api/user");
 };
 
 
-const RegisterLink = () => {
-  return <Link to={"/register"}>Нет аккаунта? Зарегистрируйтесь</Link>
+const HelpLink = ({ type }: IsAuthProps) => {
+  return (
+    <>
+      {type === "register" ? 
+        <Link to={"/register"}>Нет аккаунта? Зарегистрируйтесь</Link> :
+        <Link to={"/login"}>У меня уже есть аккаунт!</Link> }
+    </>
+  )
 }
 
-const IsAuth = () => {
+const IsAuth: React.FC<IsAuthProps> = ({
+  type = "register"
+}) => {
+  
   const { data, isError, error } = useQuery({
     queryKey: ["user"],
     queryFn: getUserData,
@@ -28,12 +41,10 @@ const IsAuth = () => {
     },
   });
 
-
-
   // Проверяем на 403 ошибку
   const isForbidden = error instanceof ApiError && error.statusCode === 403;
 
-  if (isError && isForbidden) return <RegisterLink />
+  if (isError && isForbidden) return <HelpLink type={type} />
 
   if (isError) return <ErrorComponent error={error} />
 
@@ -44,7 +55,7 @@ const IsAuth = () => {
           Вы уже авторизированы как {data?.username}.
           <Link to={"/logout"}> Выйти с аккаунта?</Link>
         </div>
-      ) : <RegisterLink />}
+      ) :  <HelpLink type={type} />}
     </>
   );
 };

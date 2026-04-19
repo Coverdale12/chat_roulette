@@ -22,7 +22,10 @@ const makeRequest = async <T>(
   try {
     let response;
     const csrfToken = localStorage.getItem('csrfToken');
-    const options = { withCredentials: true, headers: { "X-CSRFToken": csrfToken } }
+    const options = {
+      withCredentials: true,
+      headers: { "X-CSRFToken": csrfToken }
+    };
 
     switch (method) {
       case 'get':
@@ -38,38 +41,58 @@ const makeRequest = async <T>(
         response = await axios.delete(apiAuthUrl + url, options);
         break;
     }
+    
     return response.data;
+    
   } catch (err) {
+    
+    
     if (axios.isAxiosError(err)) {
-      // Network Error
+      // ✅ Сохраняем информацию об ответе сервера
+      const status = err.response?.status;
+      const responseData = err.response?.data;
+      const statusText = err.response?.statusText;
+      
+  
+      // Ошибка сети
       if (err.message === 'Network Error') {
-        throw new ApiError("Ошибка подключения к серверу!", 0, err);
+        throw new ApiError("Ошибка подключения к серверу!", 0, null);
       }
       
-      // 403 Forbidden
-      if (err.response?.status === 403) {
-        throw new ApiError("Доступ к ресурсу запрещен!", 403, err);
+      // Ошибка от сервера с ответом
+      if (responseData) {
+        // Формируем сообщение об ошибке из ответа сервера
+        let errorMessage = "Ошибка запроса";
+        
+        if (typeof responseData === 'string') {
+          errorMessage = responseData;
+        } else if (responseData.message) {
+          errorMessage = responseData.message;
+        } else if (responseData.detail) {
+          errorMessage = responseData.detail;
+        } else if (responseData.error) {
+          errorMessage = responseData.error;
+        } else if (responseData.username) {
+          errorMessage = responseData.username;
+        } else if (responseData.email) {
+          errorMessage = responseData.email;
+        } else {
+          errorMessage = statusText || `Ошибка ${status}`;
+        }
+        // ✅ Создаем ошибку с полным контекстом
+        throw new ApiError(errorMessage, status, responseData);
       }
       
-      // Другие HTTP ошибки
-      if (err.response?.status) {
-        throw new ApiError(
-          err.response?.data?.message || "Ошибка запроса",
-          err.response.status,
-          err
-        );
-      }
-      
-      // Axios ошибки без ответа
-      throw new ApiError(`Axios Error: ${err.message}`, undefined, err);
+      // Ошибка без ответа от сервера
+      throw new ApiError(err.message || "Ошибка запроса", status, null);
     }
     
     // Неизвестная ошибка
-    throw new ApiError(`Неизвестная ошибка: ${err}`, undefined, err);
+    throw new ApiError(`Неизвестная ошибка: ${err}`, 500, null);
   }
-}
+};
 
 export const getData = async <T>(url: string): Promise<T> => makeRequest('get', url);
-export const postData = async <T, D = any>(url: string, data?: D): Promise<T> => makeRequest('post', url, data);
+export const postData = async <T, D = any>(url: string, data?: D): Promise<T> => makeRequest<T>('post', url, data);
 export const putData = async <T, D = any>(url: string, data?: D): Promise<T> => makeRequest('put', url, data);
 export const deleteData = async <T>(url: string): Promise<T> => makeRequest('delete', url);

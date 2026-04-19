@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ApiError } from "shared/api/lib/fetchData";
 
 export interface FieldConfig {
   name: string;
@@ -38,7 +39,7 @@ export interface UseFormWithQueryOptions<T, TData = T> {
   initialValues: T;
   validate?: (values: T) => Partial<Record<keyof T, string>>;
   onSuccess?: (data: any, variables: T) => void;
-  onError?: (error: Error, variables: T) => void;
+  onError?: (error: ApiError, variables: T) => void;
   transformData?: (data: TData) => T;
   resetAfterSubmit?: boolean;
 }

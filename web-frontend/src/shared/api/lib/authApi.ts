@@ -8,12 +8,12 @@ export const getCSRFToken = async () => {
 
 // Регистрация
 export const register = async (username: string, email: string, password: string) => {
-  return await postData("/api/register/", {username, email, password, password2: password })
+  return await postData("/api/register/", { username, email, password, password2: password })
 };
 
 // Логин
-export const login = async (username: string, password: string) => {
-  return await postData("/api/login/", { username, password })
+export const login = async (username_or_email: string, password: string) => {
+  return await postData("/api/login/", { username_or_email, password })
 };
 
 // Выход из аккаунта

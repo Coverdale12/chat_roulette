@@ -1,4 +1,4 @@
 export interface LoginFormValues {
-  username: string;
+  username_or_email: string;
   password: string;
 }

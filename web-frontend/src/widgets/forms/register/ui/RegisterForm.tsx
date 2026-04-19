@@ -11,7 +11,8 @@ import Button from "shared/ui/button";
 import type { RegisterFormValues } from "../types/Register.types";
 
 import s from "./RegisterForm.module.scss"
-import { validate } from "../lib/validate";
+import { validate, handleServerErrors } from "../lib/validate";
+
 
 
 
@@ -30,9 +31,10 @@ export const RegisterForm: React.FC = () => {
     handleChange,
     handleBlur,
     handleSubmit,
+    setFieldError
   } = useFormWithQuery<RegisterFormValues>({
     mutationFn: async (data: RegisterFormValues) => {
-      return await register(data.username, data.email, data.password)
+      return await register(data.username, data.email, data.password);
     },
 
     initialValues: {
@@ -46,14 +48,18 @@ export const RegisterForm: React.FC = () => {
       navigate("/chat")
     },
     onError: (error) => {
-      console.error("Ошибка регистрации", error);
+      
+      handleServerErrors<RegisterFormValues>(
+        error,
+        setFieldError
+      )
     },
   });
 
 
   return (
     <Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
-      <Title className={s.form__title}>Авторизация</Title>
+      <Title className={s.form__title}>Регистрация</Title>
       <Entry
         id="username"
         name="username"
@@ -114,7 +120,7 @@ export const RegisterForm: React.FC = () => {
 
 
 
-      <IsAuth />
+      <IsAuth type="login" />
 
       <Button typeButton="submit"
         disabled={isSubmitting}>

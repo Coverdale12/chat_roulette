@@ -8,7 +8,7 @@ export default function NotFoundPage() {
     <main className="content">
       <section className={s.section}>
         <Title className={s.title}>404</Title>
-        <Title className={s["title--min"]}>Ресурс не найден :(</Title>
+        <Title className={s["title--min"]}>Ресурс не найден :&#40;</Title>
         <Button className={s.button} href="/">На главную</Button>
       </section>
     </main>

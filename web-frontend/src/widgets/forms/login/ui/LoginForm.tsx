@@ -12,14 +12,14 @@ import { type LoginFormValues } from "../types/LoginFormValues.types";
 
 import s from "./LoginForm.module.scss"
 
-
-
-
+import { handleServerErrors } from "widgets/forms/register/lib/validate";
+import { useState } from "react";
 
 
 
 export const LoginForm: React.FC = () => {
 	const navigate = useNavigate();
+	const [formError, setFormError] = useState();
 
 	const {
 		values,
@@ -29,20 +29,20 @@ export const LoginForm: React.FC = () => {
 		handleChange,
 		handleBlur,
 		handleSubmit,
+		setFieldError
 	} = useFormWithQuery<LoginFormValues>({
 		mutationFn: async (data: LoginFormValues) => {
-			const result =  await login(data.username, data.password)
-			return result
+			return await login(data.username_or_email, data.password);
 		},
 
 		initialValues: {
-			username: '',
+			username_or_email: '',
 			password: '',
 		},
 		validate: (values: LoginFormValues) => {
 			const errors: Partial<Record<keyof LoginFormValues, string>> = {};
 		
-			if (!values.username.trim()) errors.username = 'Введите имя пользователя или адрес эл. почты!';
+			if (!values.username_or_email.trim()) errors.username_or_email = 'Введите имя пользователя или адрес эл. почты!';
 			if (!values.password.trim()) errors.password = 'Введите пароль!';
 		
 			return errors;
@@ -51,7 +51,10 @@ export const LoginForm: React.FC = () => {
 			navigate("/chat")
 		},
 		onError: (error) => {
-			console.error("Ошибка авторизации", error);
+			handleServerErrors<LoginFormValues>(
+				error,
+				setFieldError,
+			)
 		},
 	});
 	
@@ -60,20 +63,19 @@ export const LoginForm: React.FC = () => {
 		<Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
 			<Title className={s.form__title}>Авторизация</Title>
 			<Entry 
-				id="username"
-				name="username"
+				id="username_or_email"
+				name="username_or_email"
 				label="Введите логин:"
 				type="text"
-				value={values.username}
-				error={errors.username}
-				touched={touched.username}
+				value={values.username_or_email}
+				error={errors.username_or_email}
+				touched={touched.username_or_email}
 				onChange={handleChange}
 				onBlur={handleBlur}
 				placeholder="Имя пользователя"
 				required
 				autoComplete="username"
 			/>
-			
 			<Entry
 				id="password"
 				name="password"
@@ -88,7 +90,7 @@ export const LoginForm: React.FC = () => {
 				required
 				autoComplete="current-password"
 			/>
-			<IsAuth />
+			<IsAuth type="register"/>
 			
 			<Button typeButton="submit"
 				disabled={isSubmitting}>

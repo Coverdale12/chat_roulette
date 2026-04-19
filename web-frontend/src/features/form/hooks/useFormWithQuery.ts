@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from './useForm';
 import { type UseFormWithQueryOptions } from '../types/form.types';
 import { useEffect } from 'react';
+import type { ApiError } from 'shared/api/lib/fetchData';
 
 export const useFormWithQuery = <T extends Record<string, any>, TData = T>({
   queryKey,
@@ -34,7 +35,7 @@ export const useFormWithQuery = <T extends Record<string, any>, TData = T>({
       onSuccess?.(data, variables);
     },
     onError: (error, variables) => {
-      onError?.(error as Error, variables);
+      onError?.(error as ApiError, variables);
     },
   });
 
