@@ -8,6 +8,8 @@
   @include flexible($just-cont: space-between);
 
   &__wrapper {
+    width: 100%;
+    @include flexible(row, space-between, center);
     color: $col-light;
     margin-inline: 0.5rem;
   }
