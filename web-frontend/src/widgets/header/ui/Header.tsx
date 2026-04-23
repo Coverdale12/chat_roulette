@@ -1,4 +1,4 @@
-import Profile from "widgets/profile"
+import Profile from "widgets/profileIcon"
 import s from "./Header.module.scss"
 import Logo from "widgets/logo"
 

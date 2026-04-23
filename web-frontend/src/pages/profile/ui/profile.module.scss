@@ -1,0 +1,19 @@
+@use "sass/abstracts/abstracts" as *;
+
+.content {
+  @include flexible(row, start);
+}
+
+.section {
+  margin-top: 2rem;
+  width: 100%;
+  padding-inline: 1rem;
+  gap: 1rem;
+  @include flexible($al-items: start);
+
+  &__option{
+    margin-top: 1rem;
+    @include flexible();
+  }
+
+}

@@ -1,0 +1,53 @@
+@use "sass/abstracts/abstracts"as *;
+
+.paragrapth {
+  line-height: 1.1;
+
+  // color
+  &--dark{
+    color: $col-dark;
+  }
+  &--light{
+    color: adjusten($col-dark, 15%);
+  }
+  // align
+  &--left {
+    text-align: left;
+  }
+
+  &--center {
+    text-align: center;
+  }
+
+  &--right {
+    text-align: right;
+  }
+
+  // sizes 
+  @for $i from 1 through 8 {
+    &--#{$i} {
+      font-size: #{1 + $i * 0.2}rem;
+    }
+  }
+  
+  // weight
+  @for $i from 1 through 9 {
+    $font-weight: calc($i * 100);
+
+    &--#{$font-weight} {
+      font-weight: $font-weight;
+    }
+  }
+  @media screen and (width < 55.5rem) {
+    @for $i from 2 through 8 {
+      &--#{$i} {
+        font-size: #{1 + $i * 0.1}rem;
+      } 
+    }
+  }
+
+  // textCase
+  &--upper {
+    text-transform: uppercase;
+  }
+}

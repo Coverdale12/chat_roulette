@@ -1,0 +1,14 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+.item{
+  cursor: pointer;
+  transition-duration: $transition-duration-button;
+  font-size: 1.2em;
+  padding: 1rem;
+  
+  &--active{
+    background-color: $col-blue-dark;
+    color: $col-light;
+  }
+}
