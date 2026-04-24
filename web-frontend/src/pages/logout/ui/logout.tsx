@@ -3,7 +3,7 @@ import { useNavigate } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { logout } from "shared/api/lib/authApi"
-import Button from "shared/ui/button"
+import { Button } from "shared/ui"
 
 import s from "./logout.module.scss"
 

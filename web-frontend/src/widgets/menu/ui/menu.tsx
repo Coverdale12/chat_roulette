@@ -1,6 +1,6 @@
 import s from "./menu.module.scss"
-import Button from "shared/ui/button"
-import Title from "shared/ui/title"
+import { Button, Title } from "shared/ui"
+
 
 export default function Menu() {
   return (

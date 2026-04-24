@@ -5,7 +5,8 @@ import { useChat } from '../hooks/useChat';
 
 import { type ChatOverlayProps } from '../types/types';
 
-import Button from 'shared/ui/button';
+import { Button } from 'shared/ui';
+
 import formatFileSize from 'shared/lib/formatFileSize';
 
 import s from './TextChat.module.scss';

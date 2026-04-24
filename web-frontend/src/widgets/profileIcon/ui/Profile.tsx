@@ -1,4 +1,4 @@
-import VisuallyHidden from "shared/ui/visually-hidden"
+import { VisuallyHidden } from "shared/ui"
 import s from "./Profile.module.scss"
 import { Link } from "react-router"
 

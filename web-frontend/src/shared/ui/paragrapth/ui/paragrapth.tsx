@@ -4,7 +4,7 @@ import s from "./paragrapth.module.scss"
 import type HeadingTagType from "shared/types/headingTagType";
 
 
-export default function Title({
+export default function Paragrapth({
   align = "center",
   paragrapth = "p",
   children = "",

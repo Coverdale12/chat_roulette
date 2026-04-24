@@ -1,8 +1,5 @@
-import Title from "shared/ui/title"
-import Button from "shared/ui/button"
-import Paragrapth from "shared/ui/paragrapth"
+import { Title, Button, Paragrapth } from "shared/ui"
 import ListMenu from "features/listMenu"
-
 
 import { profileOrders } from "pages/profile/constants/optionsOrders"
 

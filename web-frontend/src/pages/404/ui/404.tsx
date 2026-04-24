@@ -1,5 +1,4 @@
-import Title from "shared/ui/title"
-import Button from "shared/ui/button"
+import { Button, Title } from "shared/ui"
 import s from "./404.module.scss"
 
 

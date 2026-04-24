@@ -1,6 +1,6 @@
 // components/CameraView.tsx
 import { useCamera } from '../model/use-camera';
-import Button from 'shared/ui/button';
+import { Button } from 'shared/ui';
 import s from "./camera-view.module.scss";
 import useWebRTC from 'shared/hooks/useWebRTC';
 import { useSocket } from 'shared/hooks/useSocket';

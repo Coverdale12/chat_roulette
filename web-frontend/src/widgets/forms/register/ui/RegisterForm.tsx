@@ -4,13 +4,13 @@ import { useNavigate } from "react-router";
 import { register } from "shared/api/lib/authApi";
 
 import IsAuth from "widgets/is-auth/ui/IsAuth";
-import Title from "shared/ui/title";
-import Entry from "shared/ui/entry";
-import Button from "shared/ui/button";
+
+import { Title, Entry, Button } from "shared/ui"
 
 import type { RegisterFormValues } from "../types/Register.types";
 
 import s from "./RegisterForm.module.scss"
+
 import { validate, handleServerErrors } from "../lib/validate";
 
 

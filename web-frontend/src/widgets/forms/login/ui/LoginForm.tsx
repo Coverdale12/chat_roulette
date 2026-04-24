@@ -1,18 +1,16 @@
 import { useFormWithQuery, Form } from "features/form";
 import { useNavigate } from "react-router";
 
-import { login, getCSRFToken } from "shared/api/lib/authApi";
-
+import { Title, Entry, Button } from "shared/ui"
 import IsAuth from "widgets/is-auth/ui/IsAuth";
-import Title from "shared/ui/title";
-import Entry from "shared/ui/entry";
-import Button from "shared/ui/button";
-
-import { type LoginFormValues } from "../types/LoginFormValues.types";
-
-import s from "./LoginForm.module.scss"
 
 import { handleServerErrors } from "widgets/forms/register/lib/validate";
+import { login, getCSRFToken } from "shared/api/lib/authApi";
+
+import { type LoginFormValues } from "../types/LoginFormValues.types";
+import s from "./LoginForm.module.scss"
+
+
 
 
 
@@ -40,10 +38,10 @@ export const LoginForm: React.FC = () => {
 		},
 		validate: (values: LoginFormValues) => {
 			const errors: Partial<Record<keyof LoginFormValues, string>> = {};
-		
+
 			if (!values.username_or_email.trim()) errors.username_or_email = 'Введите имя пользователя или адрес эл. почты!';
 			if (!values.password.trim()) errors.password = 'Введите пароль!';
-		
+
 			return errors;
 		},
 		onSuccess: async () => {
@@ -57,12 +55,12 @@ export const LoginForm: React.FC = () => {
 			)
 		},
 	});
-	
+
 
 	return (
 		<Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
 			<Title className={s.form__title}>Авторизация</Title>
-			<Entry 
+			<Entry
 				id="username_or_email"
 				name="username_or_email"
 				label="Введите логин:"
@@ -90,8 +88,8 @@ export const LoginForm: React.FC = () => {
 				required
 				autoComplete="current-password"
 			/>
-			<IsAuth type="register"/>
-			
+			<IsAuth type="register" />
+
 			<Button typeButton="submit"
 				disabled={isSubmitting}>
 				{isSubmitting ? 'Загрузка...' : 'Войти'}

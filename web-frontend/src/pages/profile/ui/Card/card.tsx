@@ -1,16 +1,9 @@
 import Card from "features/userCard"
-
-
+import { LoadingComponent, ErrorComponent } from "shared/ui"
 import { profileOrders } from "pages/profile/constants/optionsOrders"
-
 import { ApiError, getData } from "shared/api/lib/fetchData"
 import { useQuery } from "@tanstack/react-query"
-
 import type { User } from "entities/user"
-import ErrorComponent from "shared/ui/error"
-import LoadingComponent from "shared/ui/loading"
-
-
 
 
 
