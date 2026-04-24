@@ -1,6 +1,4 @@
 import type { ListElement } from "features/listMenu";
-import LoadingComponent from "shared/ui/loading";
-import ErrorComponent from "shared/ui/error";
 import type { JSX } from "react";
 
 export interface CardProps  {

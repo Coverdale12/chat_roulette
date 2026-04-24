@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ApiError } from "shared/api/lib/fetchData";
+import type { ApiError } from "shared/api";
 
 export interface FieldConfig {
   name: string;

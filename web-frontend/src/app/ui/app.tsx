@@ -1,16 +1,10 @@
 import "./app.scss";
 
 // Pages
-import MainPage from "pages/main";
-import ChatPage from "pages/chat";
-import AuthPage from "pages/auth";
-import RegisterPage from "pages/register";
-import LogoutPage from "pages/logout";
-import NotFoundPage from "pages/404";
-import ProfilePage from "pages/profile";
+import * as Pages from "pages"
 
-import {PersonalOptions, NotFoundOption, CustomOptions, HelpOptions} from "widgets/options";
-
+// Widgets
+import { PersonalOptions, NotFoundOption, CustomOptions, HelpOptions } from "widgets/options";
 
 
 // Layout
@@ -30,6 +24,16 @@ import { useAuthInit } from "shared/api/hooks/useAuthInit";
 
 
 export default function App() {
+  const {
+    MainPage,
+    NotFoundPage,
+    ProfilePage,
+    ChatPage,
+    AuthPage,
+    LogoutPage,
+    RegisterPage
+  } = Pages
+
   useAuthInit();
   return (
     <Routes>
@@ -42,10 +46,10 @@ export default function App() {
 
         {/* Профиль */}
         <Route path="profile" element={<ProfilePage />} >
-          <Route index element={<></>}/>
-          <Route path="personal" element={<PersonalOptions/>} />
-          <Route path="custom" element={<CustomOptions/>} />
-          <Route path="help" element={<HelpOptions/>} />
+          <Route index element={<></>} />
+          <Route path="personal" element={<PersonalOptions />} />
+          <Route path="custom" element={<CustomOptions />} />
+          <Route path="help" element={<HelpOptions />} />
           <Route path=":value?" element={<NotFoundOption />} />
         </Route>
 

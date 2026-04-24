@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getData, ApiError } from "shared/api/lib/fetchData";
+import { ApiError, getData } from "shared/api";
 import { Link } from "react-router";
 import { ErrorComponent } from "shared/ui";
 import type { User } from "entities/user/types/user.type";

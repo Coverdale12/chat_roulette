@@ -1,4 +1,4 @@
-import type { ApiError } from "shared/api/lib/fetchData";
+import type { ApiError } from "shared/api";
 import { type RegisterFormValues } from "../types/Register.types";
 
 type ValidationErrors = Partial<Record<keyof RegisterFormValues, string>>;

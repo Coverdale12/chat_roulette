@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from './useForm';
 import { type UseFormWithQueryOptions } from '../types/form.types';
 import { useEffect } from 'react';
-import type { ApiError } from 'shared/api/lib/fetchData';
+import type { ApiError } from 'shared/api';
 
 export const useFormWithQuery = <T extends Record<string, any>, TData = T>({
   queryKey,
