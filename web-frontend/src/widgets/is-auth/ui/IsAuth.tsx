@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getData, ApiError } from "shared/api/lib/fetchData";
 import { Link } from "react-router";
 import ErrorComponent from "shared/ui/error";
-import type { User } from "entities/user/user.type";
+import type { User } from "entities/user/types/user.type";
 import s from "./IsAuth.module.scss"
 
 

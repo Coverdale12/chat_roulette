@@ -4,9 +4,10 @@ import useCssClass from "shared/hooks/useCssClass"
 type ErrorComponentProps = {
   error: Error;
   className?: string;
+  HTMLElement?: "div" | "p" | "span";
 }
 
-export default function ErrorComponent({ error, className }: ErrorComponentProps) {
+export default function ErrorComponent({ error, className, HTMLElement = "div" }: ErrorComponentProps) {
 
   const errorClasses = useCssClass([
     s.error,
@@ -14,8 +15,8 @@ export default function ErrorComponent({ error, className }: ErrorComponentProps
   ]);
 
   return (
-    <div className={errorClasses}>
+    <HTMLElement className={errorClasses}>
       {error.message}
-    </div>
+    </HTMLElement>
   )
 }

@@ -1,27 +1,64 @@
-import Title from "shared/ui/title"
-import Paragrapth from "shared/ui/paragrapth"
-import Button from "shared/ui/button"
-import ListMenu from "../../../../features/listMenu/ui/ListMenu"
+import Card from "features/userCard"
 
-
-import s from "./card.module.scss"
 
 import { profileOrders } from "pages/profile/constants/optionsOrders"
+
+import { ApiError, getData } from "shared/api/lib/fetchData"
+import { useQuery } from "@tanstack/react-query"
+
+import type { User } from "entities/user"
+import ErrorComponent from "shared/ui/error"
+import LoadingComponent from "shared/ui/loading"
+
 
 
 
 
 
 const UserCard = () => {
-  return (
-    <article className={s.card}>
-      <img className={s.card__avatar}
-        src="/public/profile.svg" alt="Аватар" />
-      <Title title="h1" size={3}>Name</Title>
-      <Paragrapth size={2}>Пользователь</Paragrapth>
-      <ListMenu items={profileOrders} />
-      <Button href="/logout" >Выйти с аккаунта</Button>
-    </article>
+  const { data, isError, error, isLoading } = useQuery<User, ApiError>({
+    queryKey: ["user"],
+    queryFn: () => getData<User>("/api/user"),
+  })
+
+  // Ошибка при отсутствии авторизации
+  if (error?.statusCode === 403) return (
+    <Card hrefAvatar="/profile.svg"
+      altAvatar={data?.username}
+      username={data?.username}
+      listElementArray={profileOrders.filter(el => {
+        if (el.url !== "personal") return el
+      })}
+      isLogin={true}
+      isRegister={true} />
+  )
+
+  // Любые другие ошибки
+  if (isError) return (
+    <Card hrefAvatar="/profile.svg"
+      altAvatar={"Ошибка!"}
+      username={`Ошибка! Статус: ${error.statusCode}`}
+      listElementArray={[]}
+      role={<ErrorComponent HTMLElement="span" error={error}/>}
+      isLogin={true}
+      isRegister={true} />
+  )
+
+  // Загрузка
+  if (isLoading) return (
+    <Card hrefAvatar="/profile.svg"
+      altAvatar="Загрузка изображения"
+      role={<LoadingComponent HTMLElement="span" text="Загрузка" />}
+      username={<LoadingComponent HTMLElement="span" text="Загрузка" />} />
+  )
+
+  // Успешная загрузка
+  return ( 
+    <Card hrefAvatar="/profile.svg"
+      altAvatar={data?.username}
+      role={"Пользователь"}
+      username={data?.username}
+      isLogout={true} />
   )
 }
 
