@@ -6,7 +6,6 @@
   max-width: rem(300px);
   width: 100%;
   gap: 0.5rem;
-  padding: 1rem;
   @include flexible(column, center, center);
   &__avatar{
     width: 10rem;
