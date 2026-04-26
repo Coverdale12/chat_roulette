@@ -83,7 +83,7 @@ export const useForm = <T extends Record<string, any>>({
   const handleSubmit = useCallback(async (e?: React.FormEvent) => {
     e?.preventDefault();
     
-    
+   
     const allTouched = Object.keys(state.values).reduce((acc, key) => {
       acc[key as keyof T] = true;
       return acc;
@@ -106,6 +106,7 @@ export const useForm = <T extends Record<string, any>>({
             errors: {},
             touched: {},
           }));
+          
         }
       } catch (error) {
         // Ошибка уже обработана в mutation.onError

@@ -32,10 +32,60 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(**validated_data)
         return user
 
+
+class UpdateUserSerializer(serializers.ModelSerializer):
+    """Сериализатор для обновления пользователя"""
+    current_password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    new_password = serializers.CharField(write_only=True, required=False, validators=[validate_password], allow_blank=True)
+    new_password2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'first_name', 'last_name', 'current_password', 'new_password', 'new_password2')
+    
+    def validate_username(self, value):
+        if User.objects.exclude(pk=self.instance.pk).filter(username=value).exists():
+            raise serializers.ValidationError("Пользователь с таким именем уже существует")
+        return value
+    
+    def validate_email(self, value):
+        if User.objects.exclude(pk=self.instance.pk).filter(email=value).exists():
+            raise serializers.ValidationError("Пользователь с таким email уже существует")
+        return value
+    
+    def validate(self, attrs):
+        # Проверка смены пароля
+        if attrs.get('new_password') or attrs.get('new_password2'):
+            if not attrs.get('current_password'):
+                raise serializers.ValidationError({"current_password": "Введите текущий пароль"})
+            
+            if attrs['new_password'] != attrs['new_password2']:
+                raise serializers.ValidationError({"new_password": "Новые пароли не совпадают"})
+            
+            # Проверка текущего пароля
+            if not self.instance.check_password(attrs['current_password']):
+                raise serializers.ValidationError({"current_password": "Неверный текущий пароль"})
+        
+        return attrs
+    
+    def update(self, instance, validated_data):
+        # Обновляем пароль если передан
+        if validated_data.get('new_password'):
+            instance.set_password(validated_data['new_password'])
+        
+        # Обновляем остальные поля
+        instance.username = validated_data.get('username', instance.username)
+        instance.email = validated_data.get('email', instance.email)
+        instance.first_name = validated_data.get('first_name', instance.first_name)
+        instance.last_name = validated_data.get('last_name', instance.last_name)
+        instance.save()
+        
+        return instance
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'date_joined')
+        fields = ('id', 'username', 'email', 'date_joined', "first_name", "last_name")
 
 class LoginSerializer(serializers.Serializer):
     # 🔥 username_or_email может быть как email, так и username

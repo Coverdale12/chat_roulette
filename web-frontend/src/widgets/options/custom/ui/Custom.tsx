@@ -1,9 +1,10 @@
-
+import { Title } from "shared/ui";
 
 const CustomOptions = () => {
-  return(
+  return (
     <>
-      Кастомные настройки
+      <Title align="left" size={2}>Внешний вид</Title>
+      
     </>
   )
 }

@@ -1,28 +1,19 @@
 import { useFormWithQuery, Form } from "features/form";
-import { useNavigate } from "react-router";
 
-
-
-import { Entry, Button } from "shared/ui"
+import { Entry, Button, SuccessComponent } from "shared/ui"
 
 import type { PersonalFormValues } from "../types/Personal.types";
 
 import s from "./PersonalForm.module.scss"
 
-import { validate, handleServerErrors } from "../lib/validate";
+import { validate } from "../lib/validate";
+import { handleServerErrors } from "features/form";
 import { getData, putData } from "shared/api";
 
 
-
-
-
-
-
-
 const PersonalForm: React.FC = () => {
-  const navigate = useNavigate();
-
   const {
+    isSuccess,
     values,
     errors,
     touched,
@@ -42,18 +33,12 @@ const PersonalForm: React.FC = () => {
       email: '',
       first_name: '',
       last_name: '',
-      password: "",
-      retry_password: "",
     },
     mutationFn: async (data: PersonalFormValues) => {
-      return await putData("/api/user", data)
+      return await putData("/api/user/", data)
     },
     validate: validate,
-    onSuccess: () => {
-      navigate("/chat")
-    },
     onError: (error) => {
-
       handleServerErrors<PersonalFormValues>(
         error,
         setFieldError
@@ -121,9 +106,12 @@ const PersonalForm: React.FC = () => {
         autoComplete="current-password"
       />
 
+      <div className={s.form__output}>
+        {isSuccess && <SuccessComponent className={s["form__output--element"]}
+          message="Данные успешно сохранены!" />}
+      </div>
 
-
-      <Button typeButton="submit"
+      <Button className={s.form__submit} typeButton="submit"
         disabled={isSubmitting}>
         {isSubmitting ? 'Загрузка...' : 'Изменить'}
       </Button>

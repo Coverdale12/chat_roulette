@@ -1,17 +1,21 @@
-@use "sass/abstracts/abstracts"as *;
+@use "sass/abstracts/abstracts" as *;
 
 
-.form{
+.form {
   display: flex;
   margin-inline: auto;
   padding-top: 1rem;
   max-width: rem(450px);
-  
-  [type="sumbit"]{
+
+  [type="sumbit"] {
     text-align: center;
   }
 
-  &__title{
+  &__title {
     margin-bottom: 2rem;
+  }
+
+  fieldset {
+    align-items: center;
   }
 }

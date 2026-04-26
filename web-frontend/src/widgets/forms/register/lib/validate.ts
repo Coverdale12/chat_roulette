@@ -1,4 +1,3 @@
-import type { ApiError } from "shared/api";
 import { type RegisterFormValues } from "../types/Register.types";
 
 type ValidationErrors = Partial<Record<keyof RegisterFormValues, string>>;
@@ -25,6 +24,10 @@ export const validate = (values: RegisterFormValues) => {
     errors.email = "Введите корректный адрес эл. почты!";
   }
 
+  if(!values.password) {
+    errors.password = "Введите пароль!"  
+    return
+  }
   // Валидация password
   if (!values.password.trim()) {
     errors.password = "Введите пароль!";
@@ -42,6 +45,10 @@ export const validate = (values: RegisterFormValues) => {
     errors.password = "Пароль должен содержать хотя бы один специальный символ!";
   }
 
+  if(!values.retry_password) {
+    errors.password = "Повторите пароль!"  
+    return
+  }
   // Валидация retry_password
   if (!values.retry_password.trim()) {
     errors.retry_password = "Повторите пароль!";
@@ -51,61 +58,3 @@ export const validate = (values: RegisterFormValues) => {
 
   return errors;
 }
-
-
-// обработка серверных ошибок
-export const handleServerErrors = <T>(
-  error: ApiError,
-  setFieldError: (field: keyof T, error: string) => void,
-  setFormError?: (error: string) => void
-) => {
-  // Если ошибка от axios
-  const errorsData = error.originalError as ValidationErrors | string[] | string;
-
-  // Формат: массив ошибок
-  if (Array.isArray(errorsData)) {
-    if (setFormError) {
-      setFormError(errorsData[0] || "Ошибка валидации");
-    }
-    return;
-  }
-
-  // Формат: строка с ошибкой
-  if (typeof errorsData === 'string') {
-    if (setFormError) {
-      setFormError(errorsData);
-    }
-    return;
-  }
-
-  // Формат 2: { username: ["already exists"], email: ["invalid"] }
-  if (typeof errorsData === 'object' && errorsData !== null && !Array.isArray(errorsData)) {
-    let hasFieldErrors = false;
-
-    Object.entries(errorsData).forEach(([field, errorValue]) => {
-      if (!errorValue) return;
-
-      hasFieldErrors = true;
-
-      // Преобразуем errorValue в строку
-      let errorMessage: string;
-      if (Array.isArray(errorValue)) {
-        errorMessage = errorValue.join(""); // Берем первый элемент массива
-      } else if (typeof errorValue === 'string') {
-        errorMessage = errorValue;
-      } else {
-        errorMessage = String(errorValue);
-      }
-
-      // Устанавливаем ошибку для поля
-      setFieldError(field as keyof T, errorMessage);
-    });
-
-    if (hasFieldErrors) return;
-  }
-
-  // Общая ошибка
-  if (setFormError) {
-    setFormError(error.message || "Произошла ошибка!");
-  }
-};

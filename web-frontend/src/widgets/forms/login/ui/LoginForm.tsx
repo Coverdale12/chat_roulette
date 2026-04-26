@@ -1,14 +1,15 @@
 import { useFormWithQuery, Form } from "features/form";
 import { useNavigate } from "react-router";
 
-import { Title, Entry, Button } from "shared/ui"
+import { Title, Entry, Button, ErrorComponent } from "shared/ui"
 import IsAuth from "widgets/is-auth/ui/IsAuth";
 
-import { handleServerErrors } from "widgets/forms/register/lib/validate";
+import { handleServerErrors } from "features/form";
 import { login, getCSRFToken } from "shared/api/lib/authApi";
 
 import { type LoginFormValues } from "../types/LoginFormValues.types";
 import s from "./LoginForm.module.scss"
+import { useState } from "react";
 
 
 
@@ -17,6 +18,7 @@ import s from "./LoginForm.module.scss"
 
 export const LoginForm: React.FC = () => {
 	const navigate = useNavigate();
+	const [formError, setFormError] = useState<string>();
 
 	const {
 		values,
@@ -52,11 +54,12 @@ export const LoginForm: React.FC = () => {
 			handleServerErrors<LoginFormValues>(
 				error,
 				setFieldError,
+				setFormError
 			)
 		},
 	});
 
-
+	console.log(formError)
 	return (
 		<Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
 			<Title className={s.form__title}>Авторизация</Title>
@@ -66,7 +69,7 @@ export const LoginForm: React.FC = () => {
 				label="Введите логин:"
 				type="text"
 				value={values.username_or_email}
-				error={errors.username_or_email}
+				error={!formError ? errors.username_or_email : formError}
 				touched={touched.username_or_email}
 				onChange={handleChange}
 				onBlur={handleBlur}

@@ -1,8 +1,8 @@
 export interface RegisterFormValues {
   email: string;
   username: string;
-  password: string;
-  retry_password: string;
+  password?: string;
+  retry_password?: string;
 }
 
 export interface ServerError {

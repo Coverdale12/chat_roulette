@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
-from .serializers import RegisterSerializer, UserSerializer, LoginSerializer
+from .serializers import RegisterSerializer, UpdateUserSerializer, UserSerializer, LoginSerializer
 
 
 # ========== CSRF ТОКЕН (ОТКРЫТЫЙ) ==========
@@ -18,7 +18,6 @@ class CSRFTokenView(APIView):
     def get(self, request):
         csrf_token = get_token(request)
         return Response({'csrfToken': csrf_token})
-
 
 # ========== РЕГИСТРАЦИЯ (ДОСТУПНА ВСЕМ) ==========
 @method_decorator(csrf_exempt, name='dispatch')
@@ -46,7 +45,6 @@ class RegisterView(APIView):
                 'message': 'Регистрация успешна. Вы вошли в новый аккаунт.'
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 # ========== ЛОГИН (ДОСТУПЕН ВСЕМ) ==========
 class LoginView(APIView):
@@ -88,7 +86,6 @@ class LoginView(APIView):
         
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
 # ========== ЛОГАУТ (ТОЛЬКО ДЛЯ АВТОРИЗОВАННЫХ) ==========
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
@@ -97,14 +94,39 @@ class LogoutView(APIView):
         logout(request)
         return Response({'message': 'Выход выполнен успешно'})
 
-
 # ========== ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ (ТОЛЬКО ДЛЯ АВТОРИЗОВАННЫХ) ==========
 class UserView(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
+        """Получение текущего пользователя"""
         return Response(UserSerializer(request.user).data)
-
+    
+    def put(self, request):
+        """Обновление текущего пользователя"""
+        serializer = UpdateUserSerializer(instance=request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'user': UserSerializer(request.user).data,
+                'message': 'Данные обновлены успешно'
+            })
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def delete(self, request):
+        """Удаление текущего пользователя"""
+        user = request.user
+        username = user.username
+        
+        # Выходим из аккаунта перед удалением
+        logout(request)
+        
+        # Удаляем пользователя
+        user.delete()
+        
+        return Response({
+            'message': f'Пользователь {username} успешно удалён'
+        }, status=status.HTTP_200_OK)
 
 # ========== ПРОВЕРКА АВТОРИЗАЦИИ (ОТКРЫТЫЙ) ==========
 class CheckAuthView(APIView):

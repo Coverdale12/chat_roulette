@@ -11,7 +11,8 @@ import type { RegisterFormValues } from "../types/Register.types";
 
 import s from "./RegisterForm.module.scss"
 
-import { validate, handleServerErrors } from "../lib/validate";
+import { handleServerErrors } from "features/form";
+import { validate} from "../lib/validate";
 
 
 

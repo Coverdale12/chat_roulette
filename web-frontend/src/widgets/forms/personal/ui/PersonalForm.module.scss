@@ -1,16 +1,31 @@
-@use "sass/abstracts/abstracts"as *;
+@use "sass/abstracts/abstracts" as *;
 
 
-.form{
+.form {
   display: flex;
   margin-inline: auto;
   padding-top: 1rem;
-  
-  [type="sumbit"]{
+  margin-top: 1rem;
+
+  &__submit {
     text-align: center;
   }
 
-  &__title{
+  &__title {
     margin-bottom: 2rem;
+  }
+
+  &__output{
+    @include flexible($al-items: center);
+    height: 1rem;
+    white-space: nowrap;
+    padding-left: 0.2rem;
+    &--element{
+      text-align: left;
+    }
+  }
+
+  fieldset {
+    align-items: start;
   }
 }
