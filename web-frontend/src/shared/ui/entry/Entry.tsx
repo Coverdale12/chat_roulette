@@ -1,10 +1,14 @@
 import styles from './Entry.module.scss';
 import { type EntryProps } from './Entry.types';
+import useCssClass from 'shared/hooks/useCssClass';
+
+
 
 const Entry: React.FC<EntryProps> = ({
   id,
   name,
   label,
+  className = "",
   type = 'text',
   value,
   error,
@@ -19,16 +23,69 @@ const Entry: React.FC<EntryProps> = ({
   onBlur,
   onFocus,
 }) => {
+  const entryContainer = useCssClass([
+    styles.entryContainer,
+    className
+  ])
   const showError = touched && error;
-  
+
+  const Label = () => {
+    return (
+      <label htmlFor={id} className={styles.label}>
+        {label}
+        {required && <span className={styles.required}>*</span>}
+      </label>
+    )
+  }
+
+  const Error = () => <span className={styles.errorMessage}>{error}</span>
+
+
+
+  // Рендер для select группы
+  if (type === "select" && options) {
+    return (
+      <div className={entryContainer}>
+        <Label />
+
+        <select
+          id={id}
+          name={name}
+          value={value as string | number}
+          onChange={onChange}
+          onBlur={onBlur}
+          onFocus={onFocus}
+          disabled={disabled}
+          required={required}
+          className={`${styles.select} ${showError ? styles.inputError : ''}`}
+        >
+          {placeholder && !value && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        {showError && <Error />}
+      </div>
+    );
+  }
+
   // Рендер для radio группы
   if (type === 'radio' && options) {
     return (
-      <div className={styles.entryContainer}>
-        <div className={styles.label}>
-          {label}
-          {required && <span className={styles.required}>*</span>}
-        </div>
+      <div className={entryContainer}>
+        <Label />
+
         <div className={styles.radioGroup}>
           {options.map((option) => (
             <label key={option.value} className={styles.radioLabel}>
@@ -47,17 +104,15 @@ const Entry: React.FC<EntryProps> = ({
             </label>
           ))}
         </div>
-        {showError && (
-          <span className={styles.errorMessage}>{error}</span>
-        )}
+        {showError && <Error />}
       </div>
     );
   }
-  
+
   // Рендер для checkbox
   if (type === 'checkbox') {
     return (
-      <div className={styles.entryContainer}>
+      <div className={entryContainer}>
         <label className={`${styles.checkboxLabel} ${disabled ? styles.disabled : ''}`}>
           <input
             type="checkbox"
@@ -75,23 +130,18 @@ const Entry: React.FC<EntryProps> = ({
             {required && <span className={styles.required}>*</span>}
           </span>
         </label>
-        {showError && (
-          <span className={styles.errorMessage}>{error}</span>
-        )}
+        {showError && <Error />}
       </div>
     );
   }
-  
+
   // Рендер для textarea и обычных input
   const InputComponent = type === 'textarea' ? 'textarea' : 'input';
-  
+
   return (
-    <div className={styles.entryContainer}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-        {required && <span className={styles.required}>*</span>}
-      </label>
-      
+    <div className={entryContainer}>
+      <Label />
+
       <InputComponent
         id={id}
         name={name}
@@ -106,10 +156,8 @@ const Entry: React.FC<EntryProps> = ({
         className={`${styles.input} ${showError ? styles.inputError : ''}`}
         rows={type === 'textarea' ? 4 : undefined}
       />
-      
-      {showError && (
-        <span className={styles.errorMessage}>{error}</span>
-      )}
+
+      {showError && <Error />}
     </div>
   );
 };

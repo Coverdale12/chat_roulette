@@ -14,11 +14,7 @@ const useLocalStorage = <T>(
 ): [T, SetValue<T>, () => void] => {
   // Функция для получения значения из localStorage
   const readValue = useCallback((): T => {
-    // Для SSR (Next.js, Gatsby и т.д.) проверяем наличие window
-    if (typeof window === 'undefined') {
-      return initialValue;
-    }
-
+    
     try {
       const item = window.localStorage.getItem(key);
       return item ? (JSON.parse(item) as T) : initialValue;
