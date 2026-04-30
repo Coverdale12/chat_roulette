@@ -40,14 +40,16 @@ class UpdateUserSerializer(serializers.ModelSerializer):
     new_password2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
     
     country = serializers.CharField(max_length=10, required=False, allow_blank=True, allow_null=True)
-    gender = serializers.ChoiceField(choices=Profile.Gender.choices, required=False)
+    gender = serializers.ChoiceField(choices=Profile.Gender.choices, required=False, )
     phone_number = serializers.CharField(max_length=20, required=False, allow_blank=True, allow_null=True)
     birth_date = serializers.DateField(required=False, allow_null=True)
     
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'first_name', 'last_name', 'current_password', 'new_password', 'new_password2')
+        fields = ('username', 'email', 'first_name', 'last_name', 
+                  'current_password', 'new_password', 'new_password2',
+                  'country', 'gender', 'phone_number', 'birth_date')
     
     def validate_username(self, value):
         if User.objects.exclude(pk=self.instance.pk).filter(username=value).exists():
