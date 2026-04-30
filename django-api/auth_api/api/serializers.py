@@ -80,16 +80,34 @@ class UpdateUserSerializer(serializers.ModelSerializer):
         # Обновляем пароль если передан
         if validated_data.get('new_password'):
             instance.set_password(validated_data['new_password'])
-        
-        # Обновляем остальные поля
-        instance.username = validated_data.get('username', instance.username)
-        instance.email = validated_data.get('email', instance.email)
-        instance.first_name = validated_data.get('first_name', instance.first_name)
-        instance.last_name = validated_data.get('last_name', instance.last_name)
-        instance.save()
-        
-        return instance
 
+        # Обновляем поля пользователя (только те, что есть в модели User)
+        if 'username' in validated_data:
+            instance.username = validated_data['username']
+        if 'email' in validated_data:
+            instance.email = validated_data['email']
+        if 'first_name' in validated_data:
+            instance.first_name = validated_data['first_name']
+        if 'last_name' in validated_data:
+            instance.last_name = validated_data['last_name']
+
+        instance.save()
+
+        # 🔥 Обновляем поля профиля (через related_name 'profile')
+        profile = instance.profile
+
+        if 'gender' in validated_data:
+            profile.gender = validated_data['gender']
+        if 'phone_number' in validated_data:
+            profile.phone_number = validated_data['phone_number']
+        if 'country_code' in validated_data:  # или 'country'
+            profile.country_code = validated_data['country_code']
+        if 'birth_date' in validated_data:
+            profile.birth_date = validated_data['birth_date']
+
+        profile.save()
+
+        return instance
 class UserSerializer(serializers.ModelSerializer):
     
     country = serializers.CharField(source='profile.country', read_only=True, default='')
