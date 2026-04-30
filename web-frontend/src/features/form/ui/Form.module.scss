@@ -7,10 +7,10 @@
     font-size: 0.875rem;
     padding-block: 0;
     text-decoration: none;
-    color: $col-blue-dark;
+    color: $text-link;
     font-weight: 700;
     transition-duration: $transition-duration-button;
-    @include hoverEffect(color, adjusten($col-blue-dark, -10%));
+    @include hoverEffect(color, $text-link-hover);
   }  
   .fieldset {
     width: 100%;

@@ -4,6 +4,6 @@
 .success{
   text-align: center;
   font-weight: 600;
-  color: adjusten($col-green, -20%);
+  color: $status-success-text;
   animation: spawn-element 0.5s ease-in forwards;
 }

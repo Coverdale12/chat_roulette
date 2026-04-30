@@ -3,20 +3,20 @@
 .chat {
 
   border-radius: 12px;
-  color: $col-dark;
+  color: $text-primary;
   // border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   // backdrop-filter: blur(10px);
   z-index: 100;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 32px $bg-overlay;
 
   &__file-reader{
     @include visually-hidden;
   }
   &__header {
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid adjusten($border-primary, 80%);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -27,19 +27,6 @@
     }
   }
 
-  &__close {
-    background: none;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
-
-    &:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-    }
-  }
 
   &__messages {
     height: rem(400px);
@@ -74,14 +61,18 @@
     @mixin down-button{
       font-size: 1rem;
       margin-block: 0.2rem;
+      background-color: $bg-primary;
+      color: $text-tertiary;
+      @include hoverEffect(color, $text-inverse)
     }
 
     &--download{
       @include down-button;
-      background-color: $col-light;
-      color: $col-blue-dark;
+      
       &-you{
         @include down-button;
+        background-color: $bg-secondary;
+        color: $text-inverse;
       }
     }
   }
@@ -105,7 +96,7 @@
 
     &--typing {
       .chat__bubble {
-        background: rgba(255, 255, 255, 0.1);
+        background: adjusten($bg-overlay, 20%);
       }
     }
 
@@ -116,12 +107,12 @@
     flex-direction: column;
     max-width: 80%;
     padding: 8px 12px;
-    color: $col-light;
+    color: $text-inverse;
     font-weight: 600;
-    background: $col-blue-dark;
+    background: $bg-secondary;
     border-radius: 12px;
     position: relative;
-    border: $col-dark 1px solid;
+    border: $border-primary 1px solid;
 
   }
 
@@ -132,8 +123,8 @@
     &--you {
       @include bubble;
       align-items: end;
-      color: $col-dark;
-      background: $col-light;
+      color: $text-primary;
+      background: $bg-primary;
     }
 
     .chat__message--own & {
@@ -166,12 +157,12 @@
     display: flex;
     gap: rem(3px);
     padding: rem(4px) 0;
-    background: $col-blue-dark;
+    background: $bg-secondary;
 
     span {
       width: 6px;
       height: 6px;
-      background: $col-light;
+      background: $bg-primary;
       border-radius: 50%;
       animation: bounce 1.4s infinite ease-in-out both;
 
@@ -187,28 +178,28 @@
 
   &__form {
     padding: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid adjusten($border-primary, 80%);
     display: flex;
     gap: 8px;
 
     input {
       flex: 1;
       padding: rem(10px) rem(14px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid adjusten($border-primary, 20%);
       border-radius: rem(20px);
       background: rgba(255, 255, 255, 0.1);
       font-size: rem(20px);
       outline: none;
       transition-duration: $transition-duration-button;
-      border-color: $col-blue-dark;
-      outline: 1px solid $col-light;
+      border-color: $border-focus;
+      outline: 1px solid $border-secondary;
 
       &::placeholder {
-        color: #666;
+        color: $text-secondary;
       }
 
       &:focus {
-        outline-color: $col-blue-dark;
+        outline-color: $border-focus;
       }
 
 
@@ -224,8 +215,8 @@
     width: rem(60px);
     height: rem(60px);
     border-radius: 50%;
-    color: $col-light;
-    background: $col-blue-dark;
+    color: $text-inverse;
+    background: $bg-secondary;
     border: none;
     font-size: rem(32px);
     cursor: pointer;
@@ -238,8 +229,8 @@
     width: rem(60px);
     height: rem(60px);
     border-radius: 50%;
-    color: $col-light;
-    background: $col-blue-dark;
+    color: $text-inverse;
+    background: $bg-secondary;
     border: none;
     font-size: 16px;
     cursor: pointer;
@@ -250,7 +241,7 @@
 
     &:hover:not(:disabled) {
 
-      background: $col-blue-dark;
+      background: $bg-secondary;
     }
 
     &:disabled {

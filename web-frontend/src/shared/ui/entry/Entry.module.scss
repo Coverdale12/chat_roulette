@@ -11,7 +11,7 @@
 .label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: $text-primary;
 }
 
 .required {
@@ -21,8 +21,10 @@
 
 .input {
   padding: 0.625rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid $border-primary;
   border-radius: 0.375rem;
+  background-color: $bg-primary;
+  color: $text-primary;
   font-size: 0.875rem;
   transition: all 0.2s;
   font-family: inherit;
@@ -37,12 +39,12 @@
 .select {
   width: 100%;
   padding: 0.625rem;
-  border: 1px solid #cbd5e0;
+  border: 1px solid $border-primary;
   border-radius: 0.375rem;
   font-size: 0.875rem;
-  background-color: white;
+  background-color: $bg-primary;
   cursor: pointer;
-
+  color: $text-primary;
   &:focus {
     outline: none;
     border-color: #3182ce;

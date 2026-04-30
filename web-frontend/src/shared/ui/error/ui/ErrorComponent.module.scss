@@ -3,6 +3,6 @@
 
 .error{
   text-align: center;
-  color: adjusten($col-red, -20%);
+  color: $status-error-text;
   animation: spawn-element 1s ease-in forwards;
 }

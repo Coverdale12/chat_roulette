@@ -48,5 +48,11 @@
 }
 
 @function adjusten($color, $value) {
-  @return color.adjust($color, $lightness: $value)
+  @if $value > 0 {
+    // Осветление - добавляем белый
+    @return color-mix(in srgb, $color, white $value);
+  } @else {
+    // Затемнение - добавляем черный
+    @return color-mix(in srgb, $color, black math.abs($value));
+  }
 }

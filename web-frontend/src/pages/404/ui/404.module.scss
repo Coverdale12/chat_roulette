@@ -16,11 +16,11 @@
   margin-block: auto;
 }
 .title{
-  color: $col-blue-dark;
+  color: $text-tertiary;
   font-size: 10rem;
   animation: spawn-text 0.4s ease-in forwards;
   &--min{
-    color: $col-blue-dark;
+    color: $text-tertiary;
     font-size: 2rem;
     animation: spawn-text 0.6s ease-in forwards;
   }

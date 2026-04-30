@@ -1,29 +1,6 @@
 @use "./functions.scss"as * ;
 
-
-:root {
-  // Light theme (default)
-  --col-light: #ffffff;
-  --col-blue: #0051ff;
-  --col-blue-dark: #002e91;
-  --col-red: #FA2424;
-  --col-yellow: #ffc400;
-  --col-green: #00ad00;
-  --col-dark: #1b1b1b;
-}
-
-[data-theme="dark"] {
-  --col-light: #ffffff;
-  --col-blue: #0051ff;
-  --col-blue-dark: #002e91;
-  --col-red: #FA2424;
-  --col-yellow: #ffc400;
-  --col-green: #00ad00;
-  --col-dark: #1b1b1b;
-}
-
 // Файл для хранения scss переменных
-
 $font-family-arial: Arial, Helvetica, sans-serif;
 
 //animations
@@ -32,16 +9,39 @@ $transition-duration-button-slow: 0.3s;
 
 // colors 
 
-// light-theme
-$col-light:var(--col-light);
-$col-blue: var(--col-blue);
-$col-blue-dark: var(--col-blue-dark);
-$col-red: var(--col-red);
-$col-yellow: var(--col-yellow);
-$col-green: var(--col-green) ;
-$col-dark: var(--col-dark);
+// Backgrounds
+$bg-primary: var(--bg-primary);
+$bg-secondary: var(--bg-secondary);
+$bg-tertiary: var(--bg-tertiary);
+$bg-inverse: var(--bg-inverse);
+$bg-overlay: var(--bg-overlay);
 
-// dark-theme
+// Text colors
+$text-primary: var(--text-primary);
+$text-secondary: var(--text-secondary);
+$text-tertiary: var(--text-tertiary);
+$text-inverse: var(--text-inverse);
+$text-link: var(--text-link);
+$text-link-hover: var(--text-link-hover);
+$text-disabled: var(--text-disabled);
+
+// Borders
+$border-primary: var(--border-primary);
+$border-secondary: var(--border-secondary);
+$border-focus: var(--border-focus);
+$border-error: var(--border-error);
+$border-success: var(--border-success);
+
+// Status
+$status-success-bg: var(--status-success-bg);
+$status-success-text: var(--status-success-text);
+$status-warning-bg: var(--status-warning-bg);
+$status-warning-text: var(--status-warning-text);
+$status-error-bg: var(--status-error-bg);
+$status-error-text: var(--status-error-text);
+$status-info-bg: var(--status-info-bgF);
+$status-info-text: var(--status-info-text);
+
 
 
 $random-color: random-color();

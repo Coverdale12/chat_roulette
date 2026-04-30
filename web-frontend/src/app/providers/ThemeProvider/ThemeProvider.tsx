@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { ThemeContext } from './ThemeContext';
-import { themeList } from 'features/themeSwitcher/model/theme';
 import useLocalStorage from 'shared/hooks/useLocalStorage';
 
 const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
@@ -9,7 +8,6 @@ const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const changeTheme = (themeId: string) => {
     document.documentElement.setAttribute('data-theme', themeId);
   }
-
 
   // Синхронизация с DOM при монтировании
   useEffect(() => {

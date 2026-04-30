@@ -35,7 +35,7 @@ export const RegisterForm: React.FC = () => {
     setFieldError
   } = useFormWithQuery<RegisterFormValues>({
     mutationFn: async (data: RegisterFormValues) => {
-      return await register(data.username, data.email, data.password);
+      return await register(data.username, data.email, data.password as string);
     },
 
     initialValues: {

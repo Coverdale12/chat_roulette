@@ -26,7 +26,7 @@ export const validate = (values: RegisterFormValues) => {
 
   if(!values.password) {
     errors.password = "Введите пароль!"  
-    return
+    return errors
   }
   // Валидация password
   if (!values.password.trim()) {
@@ -47,7 +47,7 @@ export const validate = (values: RegisterFormValues) => {
 
   if(!values.retry_password) {
     errors.password = "Повторите пароль!"  
-    return
+    return errors
   }
   // Валидация retry_password
   if (!values.retry_password.trim()) {

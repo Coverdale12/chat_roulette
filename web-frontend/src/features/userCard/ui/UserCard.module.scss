@@ -9,7 +9,7 @@
   @include flexible(column, center, center);
   &__avatar{
     width: 10rem;
-    border: 1px solid $col-dark;
+    border: 1px solid $border-primary;
     border-radius: 50%;
   }
 }

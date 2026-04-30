@@ -1,6 +1,5 @@
 @use "sass/abstracts/abstracts"as *;
 
-$dark-col-blue: adjusten($col-blue, -10%);
 
 @mixin reset-for-button() {
   text-decoration: none;
@@ -15,18 +14,19 @@ $dark-col-blue: adjusten($col-blue, -10%);
   @include flexible($just-cont: center);
   width: fit-content;
   font-size: 1.8rem;
-  color: $col-light;
-  background-color: $col-blue-dark;
+  color: $text-inverse;
+  background-color: $bg-secondary;
   padding: 0.4rem 1.8rem;
   border-radius: 0.8rem;
   font-weight: 700;
   text-align: center;
 
-  @include hoverEffect(background-color, $dark-col-blue);
+  @include hoverEffect(background-color, adjusten($bg-secondary, 15%));
 
   &[disabled=""] {
     filter: grayscale(1);
     pointer-events: none;
+    background-color: $bg-inverse;
   }
 
   &--uppercase {
@@ -36,17 +36,17 @@ $dark-col-blue: adjusten($col-blue, -10%);
   &--transparent {
     background-color: transparent;
     padding: 0.37rem 1.5rem;
-    color: $col-blue-dark;
-    border: 0.2em solid $col-blue-dark;
+    color: $text-tertiary;
+    border: 0.2em solid $border-focus;
 
     @include hoverEffect(background-color, transparent);
-    @include hoverEffect(color, $dark-col-blue);
-    @include hoverEffect(border-color, $dark-col-blue);
+    @include hoverEffect(color, adjusten($text-tertiary, 15%));
+    @include hoverEffect(border-color, adjusten($border-focus, 15%));
   }
 
   &--warning {
-    background-color: $col-red;
-    @include hoverEffect(background-color, adjusten($col-red, -10%));
+    background-color: $status-error-text;
+    @include hoverEffect(background-color, adjusten($status-error-text, -10%));
   }
 
 

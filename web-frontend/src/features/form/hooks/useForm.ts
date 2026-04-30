@@ -1,5 +1,6 @@
 import { useState, useCallback, type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
 import { type UseFormOptions } from '../types/form.types';
+import type { HTMLFormElement } from 'shared/ui/entry/Entry.types';
 
 export const useForm = <T extends Record<string, any>>({
   initialValues,
@@ -47,7 +48,7 @@ export const useForm = <T extends Record<string, any>>({
   }, [validate, state.values]);
 
   const handleChange = useCallback((
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: ChangeEvent<HTMLFormElement>
   ) => {
     const { name, value, type } = e.target;
     
@@ -61,7 +62,7 @@ export const useForm = <T extends Record<string, any>>({
   }, []);
 
   const handleBlur = useCallback((
-    e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: FocusEvent<HTMLFormElement>
   ) => {
     const { name } = e.target;
     

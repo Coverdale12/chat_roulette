@@ -8,7 +8,7 @@
   padding: 1rem;
   
   &--active{
-    background-color: $col-blue-dark;
-    color: $col-light;
+    background-color: $bg-secondary;
+    color: $text-inverse;
   }
 }

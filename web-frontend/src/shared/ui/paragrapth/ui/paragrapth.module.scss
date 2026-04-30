@@ -5,10 +5,10 @@
 
   // color
   &--dark{
-    color: $col-dark;
+    color: $text-primary;
   }
   &--light{
-    color: adjusten($col-dark, 15%);
+    color: adjusten($text-primary, 15%);
   }
   // align
   &--left {
