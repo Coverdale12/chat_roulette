@@ -100,8 +100,8 @@ class UpdateUserSerializer(serializers.ModelSerializer):
             profile.gender = validated_data['gender']
         if 'phone_number' in validated_data:
             profile.phone_number = validated_data['phone_number']
-        if 'country_code' in validated_data:  # или 'country'
-            profile.country_code = validated_data['country_code']
+        if 'country' in validated_data:  # или 'country'
+            profile.country = validated_data['country']
         if 'birth_date' in validated_data:
             profile.birth_date = validated_data['birth_date']
 
