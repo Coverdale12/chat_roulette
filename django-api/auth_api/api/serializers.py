@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-
+from api.models import Profile
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
@@ -39,6 +39,12 @@ class UpdateUserSerializer(serializers.ModelSerializer):
     new_password = serializers.CharField(write_only=True, required=False, validators=[validate_password], allow_blank=True)
     new_password2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
     
+    country = serializers.CharField(max_length=10, required=False, allow_blank=True, allow_null=True)
+    gender = serializers.ChoiceField(choices=Profile.Gender.choices, required=False)
+    phone_number = serializers.CharField(max_length=20, required=False, allow_blank=True, allow_null=True)
+    birth_date = serializers.DateField(required=False, allow_null=True)
+    
+
     class Meta:
         model = User
         fields = ('username', 'email', 'first_name', 'last_name', 'current_password', 'new_password', 'new_password2')
@@ -83,9 +89,16 @@ class UpdateUserSerializer(serializers.ModelSerializer):
         return instance
 
 class UserSerializer(serializers.ModelSerializer):
+    
+    country = serializers.CharField(source='profile.country', read_only=True, default='')
+    gender = serializers.CharField(source='profile.gender', read_only=True, default='N')
+    phone_number = serializers.CharField(source='profile.phone_number', read_only=True, default='')
+    birth_date = serializers.DateField(source='profile.birth_date', read_only=True, default=None)
+    
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'date_joined', "first_name", "last_name")
+        fields = ('id', 'username', 'email', 'date_joined', "first_name", "last_name", 
+                  'country', 'gender', 'phone_number', 'birth_date')
 
 class LoginSerializer(serializers.Serializer):
     # 🔥 username_or_email может быть как email, так и username
