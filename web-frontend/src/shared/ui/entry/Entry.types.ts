@@ -15,7 +15,7 @@ export interface EntryProps {
   name: string;
   label: string;
   className?: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'textarea' | 'radio' | 'checkbox' | 'select';
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'textarea' | 'radio' | 'checkbox' | 'select' | "date";
   value?: string | number | readonly string[];
   error?: string;
   touched?: boolean;

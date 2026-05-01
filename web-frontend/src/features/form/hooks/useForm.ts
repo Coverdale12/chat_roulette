@@ -84,21 +84,31 @@ export const useForm = <T extends Record<string, any>>({
   const handleSubmit = useCallback(async (e?: React.FormEvent) => {
     e?.preventDefault();
     
-   
+
+
+    
     const allTouched = Object.keys(state.values).reduce((acc, key) => {
       acc[key as keyof T] = true;
       return acc;
     }, {} as Partial<Record<keyof T, boolean>>);
     
+
+
     setState(prev => ({ ...prev, touched: allTouched }));
     
+    
+
     const isValid = validateForm();
     
+    
+
     if (isValid && !state.isSubmitting) {
+
       setState(prev => ({ ...prev, isSubmitting: true }));
-      
       try {
+        
         await onSubmit(state.values);
+        
         
         if (resetAfterSubmit) {
           setState(prev => ({ 

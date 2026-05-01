@@ -79,3 +79,36 @@
   font-size: 0.75rem;
   color: #ef4444;
 }
+
+.radioGroup {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.radioInput {
+  margin-right: 0.5rem;
+  
+  accent-color: $text-primary;
+  cursor: pointer;
+  
+  
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.radioText {
+  font-size: 0.9rem;
+}

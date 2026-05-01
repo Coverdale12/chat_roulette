@@ -9,6 +9,7 @@ import s from "./PersonalForm.module.scss"
 import { validate } from "../lib/validate";
 import { handleServerErrors } from "features/form";
 import { getData, putData } from "shared/api";
+import CountrySelector from "features/countrySelector";
 
 
 const PersonalForm: React.FC = () => {
@@ -33,8 +34,13 @@ const PersonalForm: React.FC = () => {
       email: '',
       first_name: '',
       last_name: '',
+      birth_date: "",
+      gender: "N",
+      phone_number: "",
+      country: ""
     },
     mutationFn: async (data: PersonalFormValues) => {
+      console.log(data)
       return await putData("/api/user/", data)
     },
     validate: validate,
@@ -105,7 +111,61 @@ const PersonalForm: React.FC = () => {
         required
         autoComplete="current-password"
       />
-
+      <Entry
+        id="gender"
+        name="gender"
+        label="Ваш пол:"
+        type="radio"
+        options={[
+          { value: 'M', label: 'Мужской' },
+          { value: 'F', label: 'Женский' },
+          { value: 'O', label: 'Другой' },
+          { value: 'N', label: 'Не указан' }
+        ]}
+        value={values.gender}
+        error={errors.gender}
+        touched={touched.gender}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        required
+      />
+      <Entry
+        id="phone_number"
+        name="phone_number"
+        label="Номер телефона:"
+        type="number"
+        value={values.phone_number ? values.phone_number : ""}
+        error={errors.phone_number}
+        touched={touched.phone_number}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        placeholder="+7"
+        required
+      />
+      <Entry
+        id="birth_date"
+        name="birth_date"
+        label="Дата рождения:"
+        type="date"
+        value={values.birth_date ? values.birth_date : ""}
+        error={errors.birth_date}
+        touched={touched.birth_date}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        required
+      />
+      <CountrySelector
+        id="country"
+        name="country"
+        label="Страна:"
+        type="select"
+        value={values.country ? values.country : ""}
+        error={errors.country}
+        touched={touched.country}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        required
+      />
       <div className={s.form__output}>
         {isSuccess && <SuccessComponent className={s["form__output--element"]}
           message="Данные успешно сохранены!" />}

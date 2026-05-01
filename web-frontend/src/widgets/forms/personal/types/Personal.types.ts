@@ -4,6 +4,10 @@ import { type RegisterFormValues } from "widgets/forms/register/types/Register.t
 export interface PersonalFormValues extends RegisterFormValues {
   first_name?: string;
   last_name?: string;
+  gender?: "M" | "F" | "O" | "N";
+  country?: string;
+  phone_number?: string;
+  birth_date?: string;
 }
 
 export interface ServerError {
