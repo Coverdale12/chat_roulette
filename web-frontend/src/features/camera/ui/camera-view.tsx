@@ -10,7 +10,7 @@ import ChatOverlay from 'features/textChat';
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
-  const [remoteVideoState, setRemoteVideoState] = useState<"waiting"|"mute"|"off"|"on">("off")
+  const [remoteVideoState, setRemoteVideoState] = useState<"waiting" | "mute" | "off" | "on">("off")
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
@@ -36,7 +36,7 @@ const CameraView = () => {
   const {
     remoteStream,
     replaceLocalStream,
-    createOffer, 
+    createOffer,
     handleSignal,
     closeConnection,
     setPartner
@@ -102,27 +102,27 @@ const CameraView = () => {
 
   useEffect(() => {
     if (!remoteStream) return;
-    
+
     // Отслеживаем изменения каждого трека
     remoteStream.getTracks().forEach(track => {
       console.log(`🔍 [Monitor] Tracking ${track.kind} track`);
-      
+
 
       track.onended = () => {
         console.log(`🛑 [Monitor] ${track.kind} track ENDED`);
       };
-      
+
       track.onmute = () => {
         setRemoteVideoState("mute")
       };
-      
+
       track.onunmute = () => {
         setRemoteVideoState("on")
       };
     });
-    
-  
-    
+
+
+
     return () => {
       remoteStream.getTracks().forEach(track => {
         track.onended = null;
@@ -148,18 +148,18 @@ const CameraView = () => {
 
     setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
     setRemoteVideoState("off")
-    
+
     socket.emit('leave-chat');
     closeConnection();
     setStatus('idle');
 
     if (!leave) findPartner()
   }, [socket, closeConnection]);
-  
+
   // Обработчик кнопки включения камеры
   const handleStartCamera = useCallback(async () => {
-    const mediaStream =  await startCamera(); // включаем камеру
-    
+    const mediaStream = await startCamera(); // включаем камеру
+
 
     // Небольшая задержка для гарантии, что стрим готов
     setTimeout(() => {
@@ -177,7 +177,7 @@ const CameraView = () => {
     }
   }, [stopCamera, status, replaceLocalStream]);
 
-  
+
   return (
     <div className={s.camera}>
       <div className={s.camera__container}>
@@ -206,7 +206,7 @@ const CameraView = () => {
         {remoteVideoState === "off" && (
           <div className={s.camera__stop}>
             Нажмите кнопку «Найти собеседника»!
-        </div>
+          </div>
         )}
         {!remoteStream && status === 'connected' && (
           <div className={s.camera__stop}>
@@ -216,7 +216,7 @@ const CameraView = () => {
         {remoteVideoState === "mute" && (
           <div className={s.camera__stop}>
             Собеседник отключил камеру!
-        </div>
+          </div>
         )}
       </div>
 
@@ -232,7 +232,7 @@ const CameraView = () => {
       <div className={s.camera__controls}>
         <Button
           onClick={findPartner}
-          disabled={status === 'searching' || status === 'waiting' || status === 'connected'}
+          disabled={status === 'searching' || status === 'waiting' || status === 'connected' || !connected}
         >
           {status === 'searching' ? '🔍 Поиск...' :
             status === 'waiting' ? '⏳ Ожидание...' :
