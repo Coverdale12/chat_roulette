@@ -40,7 +40,6 @@ const PersonalForm: React.FC = () => {
       country: ""
     },
     mutationFn: async (data: PersonalFormValues) => {
-      console.log(data)
       return await putData("/api/user/", data)
     },
     validate: validate,
@@ -51,8 +50,6 @@ const PersonalForm: React.FC = () => {
       )
     },
   });
-
-
   return (
     <Form onSubmit={handleSubmit} isLoading={isSubmitting} className={s.form}>
       <Entry

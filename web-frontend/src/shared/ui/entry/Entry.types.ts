@@ -22,6 +22,7 @@ export interface EntryProps {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  ref?: HTMLFormElement
   autoComplete?: string;
   checked?: boolean; // для checkbox
   options?: RadioOption[]; // для radio группы

@@ -21,7 +21,7 @@ const Entry: React.FC<EntryProps> = ({
   options,
   onChange,
   onBlur,
-  onFocus,
+  onFocus
 }) => {
   const entryContainer = useCssClass([
     styles.entryContainer,
