@@ -181,9 +181,7 @@ class CreateComplaintView(APIView):
                     complainant=request.user,
                     accused=accused,
                     complaint_type=serializer.validated_data['complaint_type'],
-                    description=serializer.validated_data['description'],
-                    room_id=serializer.validated_data.get('room_id'),
-                    screenshot_url=serializer.validated_data.get('screenshot_url')
+                    description=serializer.validated_data['description']
                 )
                 
                 return Response({
