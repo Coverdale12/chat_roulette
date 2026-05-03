@@ -1,7 +1,7 @@
 import { useFormWithQuery, Form } from "features/form";
 import { useNavigate } from "react-router";
 
-import { Title, Entry, Button, ErrorComponent } from "shared/ui"
+import { Title, Entry, Button } from "shared/ui"
 import IsAuth from "widgets/is-auth/ui/IsAuth";
 
 import { handleServerErrors } from "features/form";
