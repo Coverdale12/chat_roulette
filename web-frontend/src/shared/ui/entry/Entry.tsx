@@ -118,7 +118,7 @@ const Entry: React.FC<EntryProps> = ({
             type="checkbox"
             id={id}
             name={name}
-            checked={checked || (typeof value === 'boolean' ? value : false)}
+            defaultChecked={checked || (typeof value === 'boolean' ? value : false)}
             onChange={onChange}
             onBlur={onBlur}
             onFocus={onFocus}

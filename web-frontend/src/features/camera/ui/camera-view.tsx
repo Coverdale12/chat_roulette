@@ -1,16 +1,19 @@
 // components/CameraView.tsx
 import { useCamera } from '../model/use-camera';
-import { Button } from 'shared/ui';
+import { Button, Entry } from 'shared/ui';
 import s from "./camera-view.module.scss";
 import useWebRTC from 'shared/hooks/useWebRTC';
 import { useSocket } from 'shared/hooks/useSocket';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatOverlay from 'features/textChat';
 
+
 const CameraView = () => {
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
   const [remoteVideoState, setRemoteVideoState] = useState<"waiting" | "mute" | "off" | "on">("off")
+  const [rouletteType, setRouletteType] = useState<"international" | "national">("international")
+  const [findType, setFindType] = useState(false)
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
@@ -139,8 +142,8 @@ const CameraView = () => {
     // Можно искать собеседника даже без камеры
 
     setStatus('searching');
-    socket.emit('find-partner');
-  }, [socket, connected]); // Убираем stream из зависимостей
+    socket.emit('find-partner', { rouletteType: rouletteType });
+  }, [socket, connected, rouletteType]);
 
   const leaveChat = useCallback((leave = false) => {
 
@@ -194,6 +197,7 @@ const CameraView = () => {
             <span className={s["camera__stop--span"]}>Нажмите "Включить камеру" для видео</span>
           </div>
         )}
+
       </div>
 
       <div className={s.camera__container}>
@@ -221,16 +225,21 @@ const CameraView = () => {
       </div>
 
       <div className={s.camera__controls}>
-        <Button onClick={handleStartCamera} disabled={!!stream}>
+        <Button className={s.camera__button}
+          onClick={handleStartCamera}
+          disabled={!!stream}>
           📷 Включить видео
         </Button>
-        <Button onClick={handleStopCamera} disabled={!stream}>
+        <Button className={s.camera__button}
+          onClick={handleStopCamera}
+          disabled={!stream}>
           ⛔ Выключить видео
         </Button>
+
       </div>
 
       <div className={s.camera__controls}>
-        <Button
+        <Button className={s.camera__button}
           onClick={findPartner}
           disabled={status === 'searching' || status === 'waiting' || status === 'connected' || !connected}
         >
@@ -238,12 +247,39 @@ const CameraView = () => {
             status === 'waiting' ? '⏳ Ожидание...' :
               status === 'connected' ? '🎥 В чате' : '👤 Найти собеседника'}
         </Button>
-        <Button
+
+        <Button className={s.camera__button}
           onClick={() => leaveChat(true)}
           disabled={status === "idle"}
         >
           🚪 Завершить
         </Button>
+
+        <Entry id="findType"
+          name="findType"
+          label="Автопереключение собеседников"
+          type="checkbox"
+          onChange={(e) => {
+            const element = e.target as HTMLInputElement
+            const isChecked = element.checked
+            setFindType(isChecked)
+          }}
+          className={s.camera__checkbox}
+          checked={false} />
+
+        <Entry id="rouletteType"
+          name="rouletteType"
+          label="Тип поиска:"
+          value={rouletteType}
+          onChange={e => {
+            const value = e.target.value as "international" | "national"
+            setRouletteType(value)
+          }}
+          type="select"
+          options={[
+            { value: "international", label: "Международный" },
+            { value: "national", label: "Местный" },
+          ]} />
       </div>
       <ChatOverlay
         socket={socket}

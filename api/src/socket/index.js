@@ -6,7 +6,7 @@ import { chatHandlers } from './handlers/chatHandler.js';
 import { signalHandlers } from './handlers/signalHandler.js';
 import { fileTransferHandlers } from './handlers/fileTransferHandler.js';
 import { connectionHandlers } from './handlers/connectionHandler.js';
-import { activeRooms, userToRoom } from '../utils/constants.js';
+import { onlineHandlers } from './handlers/onlineHandler.js';
 
 export function initializeSocket(server) {
   const io = new Server(server, {
@@ -16,10 +16,13 @@ export function initializeSocket(server) {
       credentials: true,
       transports: ['websocket', 'polling']
     },
-    maxHttpBufferSize: 50 * 1024 * 1024, // 50MB для файлов
+    maxHttpBufferSize: 50 * 1024 * 1024,
     pingTimeout: 60000,
     pingInterval: 25000
   });
+
+  // Сохраняем глобальную ссылку на io для доступа из других модулей
+  global.io = io;
 
   // Авторизация
   io.use(socketAuthMiddleware);
@@ -33,10 +36,8 @@ export function initializeSocket(server) {
     chatHandlers(io, socket);
     signalHandlers(io, socket);
     fileTransferHandlers(io, socket);
+    onlineHandlers(io, socket);
   });
 
   return io;
 }
-
-// Экспортируем для возможности доступа извне (если нужно)
-export { activeRooms, userToRoom };
