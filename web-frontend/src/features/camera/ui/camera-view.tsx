@@ -13,7 +13,7 @@ const CameraView = () => {
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
   const [remoteVideoState, setRemoteVideoState] = useState<"waiting" | "mute" | "off" | "on">("off")
   const [rouletteType, setRouletteType] = useState<"international" | "national">("international")
-  const [findType, setFindType] = useState(false)
+  // const [findType, setFindType] = useState(false)
 
   const [chatData, setChatData] = useState<{
     roomId: string | null;
@@ -255,7 +255,7 @@ const CameraView = () => {
           🚪 Завершить
         </Button>
 
-        <Entry id="findType"
+        {/* <Entry id="findType"
           name="findType"
           label="Автопереключение собеседников"
           type="checkbox"
@@ -265,7 +265,7 @@ const CameraView = () => {
             setFindType(isChecked)
           }}
           className={s.camera__checkbox}
-          checked={false} />
+          checked={false} /> */}
 
         <Entry id="rouletteType"
           name="rouletteType"
