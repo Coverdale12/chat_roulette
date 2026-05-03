@@ -3,14 +3,19 @@ import { queryClient } from "app/api/queryClient";
 import { BrowserRouter } from 'react-router';
 import FontProvider from './FontProvider';
 import ThemeProvider from './ThemeProvider';
+import BlockedProvider from './BlockedProvider';
+
 
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <BrowserRouter>
+
       <ThemeProvider>
         <FontProvider>
           <QueryClientProvider client={queryClient}>
-            {children}
+            <BlockedProvider>
+              {children}
+            </BlockedProvider>
           </QueryClientProvider>
         </FontProvider>
       </ThemeProvider>

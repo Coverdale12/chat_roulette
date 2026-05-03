@@ -31,7 +31,8 @@ export default function App() {
     ChatPage,
     AuthPage,
     LogoutPage,
-    RegisterPage
+    RegisterPage,
+    BlockPage
   } = Pages
 
   useAuthInit();
@@ -40,7 +41,7 @@ export default function App() {
       <Route path="/" element={<Layout />}>
         <Route index element={<MainPage />} />
 
-
+        <Route path="block" element={<BlockPage />} />
         {/* 404 */}
         <Route path="404" element={<NotFoundPage />} />
 
