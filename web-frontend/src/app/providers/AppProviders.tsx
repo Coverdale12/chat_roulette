@@ -4,19 +4,20 @@ import { BrowserRouter } from 'react-router';
 import FontProvider from './FontProvider';
 import ThemeProvider from './ThemeProvider';
 import BlockedProvider from './BlockedProvider';
-
+import ChatDataProvider from './ChatDataProvider';
 
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <BrowserRouter>
-
       <ThemeProvider>
         <FontProvider>
-          <QueryClientProvider client={queryClient}>
-            <BlockedProvider>
-              {children}
-            </BlockedProvider>
-          </QueryClientProvider>
+          <ChatDataProvider>
+            <QueryClientProvider client={queryClient}>
+              <BlockedProvider>
+                {children}
+              </BlockedProvider>
+            </QueryClientProvider>
+          </ChatDataProvider>
         </FontProvider>
       </ThemeProvider>
     </BrowserRouter>

@@ -6,19 +6,20 @@ import useWebRTC from 'shared/hooks/useWebRTC';
 import { useSocket } from 'shared/hooks/useSocket';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatOverlay from 'features/textChat';
+import ReportModal from 'features/reportModal/ui/ReportModal';
+
+import { useChatData } from 'app/providers/ChatDataProvider/ChatDataContext';
 
 
 const CameraView = () => {
+  const [isModal, setModal] = useState<boolean>(false);
   const [status, setStatus] = useState("idle");
   const remoteVideoRef = useRef<HTMLVideoElement>({} as HTMLVideoElement);
   const [remoteVideoState, setRemoteVideoState] = useState<"waiting" | "mute" | "off" | "on">("off")
   const [rouletteType, setRouletteType] = useState<"international" | "national">("international")
   // const [findType, setFindType] = useState(false)
 
-  const [chatData, setChatData] = useState<{
-    roomId: string | null;
-    partnerId: string | null;
-  }>({ roomId: null, partnerId: null });
+  const {chatData, setChatData} = useChatData();
 
   // Управление локальной камерой
   const {
@@ -60,13 +61,14 @@ const CameraView = () => {
       setStatus('waiting');
     });
     // событие начала чата
-    socket.on('chat-started', ({ roomId, partnerId }) => {
+    socket.on('chat-started', ({ roomId, partnerId, partnerUserId }) => {
 
       // Меняем статус и заносим  данные о комнате и партнере
       setStatus('connected');
       setRemoteVideoState("on")
-      setChatData({ roomId, partnerId });
+      setChatData({ roomId, partnerId, partnerUserId });
 
+  
       if (partnerId && socket?.id) {
         setPartner(partnerId);
 
@@ -89,7 +91,7 @@ const CameraView = () => {
     socket.on('partner-left', () => {
 
 
-      setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
+      setChatData({ roomId: null, partnerId: null, partnerUserId: null }); // 👇 Очищаем
       setRemoteVideoState("off")
       setStatus('idle');
       closeConnection();
@@ -149,7 +151,7 @@ const CameraView = () => {
 
     if (!socket) return;
 
-    setChatData({ roomId: null, partnerId: null }); // 👇 Очищаем
+    setChatData({ roomId: null, partnerId: null, partnerUserId: null }); // 👇 Очищаем
     setRemoteVideoState("off")
 
     socket.emit('leave-chat');
@@ -280,6 +282,11 @@ const CameraView = () => {
             { value: "international", label: "Международный" },
             { value: "national", label: "Местный" },
           ]} />
+
+        {chatData.partnerId && <Button className={s.camera__button}
+          onClick={() => setModal(!isModal)}>
+          Пожаловаться
+        </Button>}
       </div>
       <ChatOverlay
         socket={socket}
@@ -289,6 +296,10 @@ const CameraView = () => {
         isVisible={true}
         onClose={() => (false)}
       />
+
+
+
+      <ReportModal chatData={chatData} isOpen={isModal} onClose={() => setModal(false)} />
     </div>
   );
 };

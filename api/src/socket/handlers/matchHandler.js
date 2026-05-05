@@ -47,6 +47,7 @@ export function matchHandlers(io, socket) {
         roomId: room.id,
         rouletteType: rouletteType,
         partnerId: partner.id,
+        partnerUserId: partner.userId,
         partner: partner.user,
         partnerCountry: partner.userCountry
       });
@@ -55,6 +56,7 @@ export function matchHandlers(io, socket) {
         roomId: room.id,
         rouletteType: rouletteType,
         partnerId: socket.id,
+        partnerUserId: userId,
         partner: socket.user,
         partnerCountry: userCountry
       });
