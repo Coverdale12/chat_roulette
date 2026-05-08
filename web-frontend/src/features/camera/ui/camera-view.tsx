@@ -298,8 +298,8 @@ const CameraView = () => {
       />
 
 
-
-      <ReportModal chatData={chatData} isOpen={isModal} onClose={() => setModal(false)} />
+        
+      <ReportModal isOpen={isModal} onClose={() => setModal(false)} />
     </div>
   );
 };

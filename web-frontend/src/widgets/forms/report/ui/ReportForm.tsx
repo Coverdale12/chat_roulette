@@ -1,6 +1,6 @@
 import { useFormWithQuery, Form } from "features/form";
 
-import { Title, Entry, Button } from "shared/ui"
+import { Title, Entry, Button, Modal, SuccessComponent } from "shared/ui"
 
 
 
@@ -13,6 +13,7 @@ import { type ReportFormValues } from "../types/ReportFormValues.types";
 import s from "./ReportForm.module.scss"
 import { postData } from "shared/api";
 import { useChatData } from "app/providers/ChatDataProvider/ChatDataContext";
+import { useState } from "react";
 
 
 
@@ -20,6 +21,7 @@ import { useChatData } from "app/providers/ChatDataProvider/ChatDataContext";
 export const ReportForm: React.FC = () => {
 	const reportSelect = Object.keys(reports).map(el => { return { value: el, label: reports[el as keyof typeof reports] } })
 	const { chatData } = useChatData();
+	const [isSuccess, setSuccess] = useState(false);
 
 	const {
 		values,
@@ -40,14 +42,19 @@ export const ReportForm: React.FC = () => {
 			complaint_type: "SPAM",
 			description: ""
 		},
-		// validate: (values: ReportFormValues) => {
-		// 	const errors: Partial<Record<keyof ReportFormValues, string>> = {};
-
-
-		// 	return errors;
-		// },
+		validate: (values: ReportFormValues) => {
+			const errors = {} as Partial<Record<keyof ReportFormValues, string>>;;
+		
+			// Валидация username
+			if (!values.description.trim()) {
+				errors.description = 'Опишите жалобу!';
+			}
+		
+		
+			return errors;
+		},
 		onSuccess: async () => {
-			console.log("успешная отправка")
+			setSuccess(true)
 		},
 		onError: (error) => {
 			handleServerErrors<ReportFormValues>(
@@ -92,6 +99,9 @@ export const ReportForm: React.FC = () => {
 				disabled={isSubmitting}>
 				{isSubmitting ? 'Загрузка...' : 'Отправить'}
 			</Button>
+			<Modal isOpen={isSuccess} onClose={() => setSuccess(false)}>
+				<SuccessComponent message="Жалоба успешно отправлена!"/>
+			</Modal>
 		</Form>
 	);
 };
