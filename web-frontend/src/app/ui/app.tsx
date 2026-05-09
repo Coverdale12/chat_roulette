@@ -18,6 +18,8 @@ import { Routes, Route } from "react-router";
 
 // Авторизация токена
 import { useAuthInit } from "shared/api/hooks/useAuthInit";
+import { StatsPage } from "pages";
+
 
 
 
@@ -54,6 +56,10 @@ export default function App() {
           <Route path=":value?" element={<NotFoundOption />} />
         </Route>
 
+
+
+        {/* Статистика */}
+        <Route path="stats" element={<StatsPage />} />
 
         {/* Чат рулетка */}
         <Route path="chat" element={<ChatPage />} />

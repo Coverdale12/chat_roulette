@@ -6,3 +6,4 @@ export { default as LogoutPage } from "./logout";
 export { default as NotFoundPage } from "./404";
 export { default as BlockPage } from "./block";
 export { default as ProfilePage } from "./profile";
+export { default as StatsPage } from "./stats";
