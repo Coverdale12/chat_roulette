@@ -1,5 +1,5 @@
 import { rouletteService } from '../../services/rouletteService.js';
-import { activeRooms } from '../../utils/constants.js';
+import { activeRooms, waitingUsers } from '../../utils/constants.js';
 
 export function onlineHandlers(io, socket) {
   const username = socket.user?.username || 'Unknown';
@@ -51,7 +51,6 @@ export function onlineHandlers(io, socket) {
 
   // Получение стран в текущей очереди
   socket.on('get-queue-countries', ({ rouletteType }) => {
-    const { waitingUsers } = require('../../utils/constants.js');
     const queue = waitingUsers[rouletteType];
     
     const countries = new Map();
