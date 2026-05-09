@@ -1,0 +1,71 @@
+@use "sass/abstracts/abstracts" as *;
+
+
+@mixin box {
+  border-radius: 12px;
+  color: $text-primary;
+  // border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  // backdrop-filter: blur(10px);
+  z-index: 100;
+  box-shadow: 0 4px 8px $bg-overlay;
+}
+
+
+.loading {
+  height: 100%;
+  font-size: 1.4rem;
+  width: 100%;
+  text-align: center;
+  color: $text-tertiary;
+}
+
+.error {
+  @include flexible(row, center, center);
+  height: 100%;
+  font-size: 1.4rem;
+}
+
+.stats {
+  &__title {
+    @include flexible(column, center, center);
+    margin-top: 1rem;
+  }
+
+  &__total {
+    @include box();
+    margin-top: 1.5rem;
+    color: $text-primary;
+
+    span {
+      font-size: 3rem;
+    }
+  }
+
+  &__grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    @media screen and (width < rem(700px)) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    @include box();
+    @include flexible(column, center);
+    padding: 1rem;
+    
+  }
+
+  &__paragrapth {
+    font-size: 1rem;
+    text-align: left;
+
+    &:first-of-type {
+      margin-top: 1rem;
+    }
+  }
+}

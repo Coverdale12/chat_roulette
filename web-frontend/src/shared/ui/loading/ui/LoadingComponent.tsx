@@ -17,7 +17,7 @@ export default function LoadingComponent({ text, className, HTMLElement = "div" 
 
   return (
     <HTMLElement className={cssClasses}>
-      {text && "Загрузка"}
+      {text ? text :  "Загрузка"}
     </HTMLElement>
   )
 }
