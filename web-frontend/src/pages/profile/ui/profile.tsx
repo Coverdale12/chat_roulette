@@ -1,6 +1,6 @@
 
 import { Outlet } from "react-router"
-import UserCard from "./Card/card"
+import UserCard from "widgets/userCard"
 
 
 import s from "./profile.module.scss"
