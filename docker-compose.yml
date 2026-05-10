@@ -1,0 +1,100 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # Django API сервер
+  django:
+    build: ./django-api
+    container_name: chat_django
+    restart: unless-stopped
+    # environment:
+    #   - DEBUG=0
+    #   - SECRET_KEY=${DJANGO_SECRET_KEY}
+    #   - ALLOWED_HOSTS=localhost,127.0.0.1,django
+    #   - CORS_ALLOWED_ORIGINS=http://localhost,http://127.0.0.1
+    #   - DJANGO_SETTINGS_MODULE=django_auth.settings
+    volumes:
+      - django_static:/app/static
+      - django_media:/app/media
+      - ./django-api:/app
+    networks:
+      - chat_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Node.js WebSocket сервер
+  node-server:
+    build: ./node-server
+    container_name: chat_node
+    restart: unless-stopped
+    # environment:
+    #   - NODE_ENV=production
+    #   - PORT=3001
+    #   - DJANGO_API_URL=http://django:8000
+    #   - CORS_ORIGIN=http://localhost
+    volumes:
+      - ./node-server:/app
+      - /app/node_modules
+    networks:
+      - chat_network
+    depends_on:
+      django:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # React Vite клиент (production preview)
+  react-client:
+    build: ./react-client
+    container_name: chat_react
+    restart: unless-stopped
+    # environment:
+    #   - NODE_ENV=production
+    #   - VITE_API_URL=http://localhost/api
+    #   - VITE_WS_URL=ws://localhost/socket.io
+    volumes:
+      - ./react-client:/app
+      - /app/node_modules
+      - /app/dist
+    networks:
+      - chat_network
+    depends_on:
+      - django
+      - node-server
+
+  # Nginx reverse proxy
+  nginx:
+    build: ./nginx
+    container_name: chat_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"  # Для HTTPS (опционально)
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/nginx.conf:ro
+      - django_static:/static
+      - django_media:/media
+    networks:
+      - chat_network
+    depends_on:
+      - django
+      - node-server
+      - react-client
+
+# Сети
+networks:
+  chat_network:
+    driver: bridge
+
+# Тома для хранения данных
+volumes:
+  django_static:
+  django_media:
