@@ -2,7 +2,7 @@ import { Button, Entry } from "shared/ui";
 import type { EntryProps } from "shared/ui/entry/Entry.types";
 import { countries } from "../constants/countries";
 import s from "./CountrySelector.module.scss"
-import getGeoLocation from "entities/geolocation/api/getGeoLocation";
+import getGeoLocation from "entities/geolocation";
 import { fetchCountryByCoords } from "shared/api";
 
 const CountrySelector: React.FC<EntryProps> = ({

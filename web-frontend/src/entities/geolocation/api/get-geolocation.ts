@@ -1,5 +1,3 @@
-
-
 const getGeoLocation = async () => {
   return new Promise<GeolocationCoordinates>((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(

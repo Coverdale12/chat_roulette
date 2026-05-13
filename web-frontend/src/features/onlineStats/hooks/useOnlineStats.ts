@@ -1,7 +1,7 @@
 // hooks/useOnlineStats.ts (минимальная версия)
 import { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
-import type { RouletteStats } from 'entities/stats/types/stats';
+import type { RouletteStats } from 'entities/stats/types/stats.types';
 
 export const useOnlineStats = (socket: Socket | null) => {
   const [stats, setStats] = useState<RouletteStats>({} as RouletteStats);
