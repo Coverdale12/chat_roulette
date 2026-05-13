@@ -1,5 +1,5 @@
 import axios from "axios";
-import { apiAuthUrl } from "app/constants/apiUrl";
+import { apiAuthUrl } from "app/constants/api-url";
 import { ApiError } from "./apiError";
 
 // 🔥 Функция получения CSRF токена из куки

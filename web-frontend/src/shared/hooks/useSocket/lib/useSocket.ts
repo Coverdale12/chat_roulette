@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import io, { Socket } from 'socket.io-client';
-import { apiUrl } from 'app/constants/apiUrl';
+import { apiUrl } from 'app/constants/api-url';
 
 
 export const useSocket = () => {
