@@ -1,6 +1,6 @@
 import { useState, useCallback, type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
 import { type UseFormOptions } from '../types/form.types';
-import type { HTMLFormElement } from 'shared/ui/entry/Entry.types';
+import type { HTMLFormElement } from 'shared/ui';
 
 export const useForm = <T extends Record<string, any>>({
   initialValues,

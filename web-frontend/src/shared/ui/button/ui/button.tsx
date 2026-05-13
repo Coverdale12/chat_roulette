@@ -1,7 +1,7 @@
 import s from "./button.module.scss"
-import {Link} from "react-router"
-import type { ButtonProps } from "../types/buttonProps";
-import useCssClass from "shared/hooks/useCssClass";
+import { Link } from "react-router"
+import type { ButtonProps } from "../types/button-props";
+import { useCssClass } from "shared/hooks";
 
 function Button({
   size = "size-2",
@@ -14,7 +14,7 @@ function Button({
   children = "Click",
   disabled = false,
   className,
-  onClick}: ButtonProps
+  onClick }: ButtonProps
 ) {
   const buttonClasses = useCssClass([
     s.button,

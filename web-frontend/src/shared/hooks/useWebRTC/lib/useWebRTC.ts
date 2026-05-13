@@ -1,18 +1,8 @@
 // shared/hooks/useWebRTC.ts
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Socket } from 'socket.io-client';
+import type { SignalData, UseWebRTCProps } from '../types/webrtc.types';
 
-interface SignalData {
-  type: 'offer' | 'answer' | 'candidate';
-  sdp?: RTCSessionDescriptionInit;
-  candidate?: RTCIceCandidateInit;
-}
 
-interface UseWebRTCProps {
-  localStream: MediaStream | null;
-  remoteVideoRef: React.RefObject<HTMLVideoElement>;
-  socket?: Socket | null;
-}
 
 const useWebRTC = ({ localStream, remoteVideoRef, socket }: UseWebRTCProps) => {
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);

@@ -1,5 +1,5 @@
-import Profile from "widgets/profileIcon"
-import s from "./Header.module.scss"
+import Profile from "widgets/profile-icon"
+import s from "./header.module.scss"
 import Logo from "widgets/logo"
 
 export default function Header(){

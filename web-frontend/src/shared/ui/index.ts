@@ -1,5 +1,7 @@
 export { default as Button } from "./button"
+
 export { default as Entry } from "./entry"
+export * from "./entry"
 export { default as ErrorComponent } from "./error"
 export { default as SuccessComponent } from "./success"
 export { default as LoadingComponent } from "./loading"

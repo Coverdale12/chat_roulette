@@ -1,3 +1,3 @@
-export {convertToClass} from "./lib/convertToClass.ts";
-export { default }  from "./lib/useCssClass.ts"
+export {convertToClass} from "./lib/convert-to-class";
+export { default }  from "./hooks/useCssClass"
 

@@ -1,5 +1,3 @@
-
-
 export type ChatData = {
   roomId: string | null;
   partnerId: string | null;

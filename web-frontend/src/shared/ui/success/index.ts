@@ -1,1 +1,1 @@
-export {default} from "./ui/SuccessComponent"
+export {default} from "./ui/success-component"

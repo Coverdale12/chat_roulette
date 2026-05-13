@@ -1,1 +1,1 @@
-export {default} from "./ui/LoadingComponent"
+export {default} from "./ui/loading-component"

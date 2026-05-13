@@ -1,6 +1,4 @@
-import { type RegisterFormValues } from "../types/Register.types";
-
-type ValidationErrors = Partial<Record<keyof RegisterFormValues, string>>;
+import  type { RegisterFormValues, ValidationErrors } from "../types/register.types";
 
 
 export const validate = (values: RegisterFormValues) => {

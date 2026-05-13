@@ -1,9 +1,9 @@
 // shared/ui/modal/Modal.tsx
 import { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import s from './Modal.module.scss';
-import type { ModalProps } from '../types/Modal.types';
-import Title from 'shared/ui/title';
+import s from './modal.module.scss';
+import type { ModalProps } from '../types/modal.types';
+import { Title } from 'shared/ui';
 
 
 const Modal: React.FC<ModalProps> = ({

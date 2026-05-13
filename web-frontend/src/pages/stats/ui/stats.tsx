@@ -1,5 +1,5 @@
-import OnlineStats from "features/onlineStats"
-import { useSocket } from "shared/hooks/useSocket"
+import OnlineStats from "features/online-stats"
+import { useSocket } from "shared/hooks"
 
 export default function StatsPage() {
   const { socket } = useSocket()

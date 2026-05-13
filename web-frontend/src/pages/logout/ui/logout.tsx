@@ -1,15 +1,9 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router"
-import { useQueryClient } from "@tanstack/react-query"
-
-import { logout } from "shared/api/lib/authApi"
+import { logout } from "shared/api"
 import { Button } from "shared/ui"
 
 import s from "./logout.module.scss"
-
-
-
-
 
 
 export default function LogoutPage() {

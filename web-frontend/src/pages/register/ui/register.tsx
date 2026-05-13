@@ -1,4 +1,4 @@
-import { RegisterForm } from "widgets/forms/register/ui/RegisterForm"
+import { RegisterForm } from "widgets/forms"
 import s from "./register.module.scss"
 
 

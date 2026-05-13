@@ -1,1 +1,1 @@
-export {default} from "./ui/Header";
+export {default} from "./ui/header";

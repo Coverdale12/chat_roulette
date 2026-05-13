@@ -1,1 +1,1 @@
-export {default} from "./ui/PersonalForm"
+export {PersonalForm} from "./ui/personal-form"

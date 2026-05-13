@@ -1,10 +1,7 @@
-
 import { Outlet } from "react-router"
-import UserCard from "widgets/userCard"
-
+import UserCard from "widgets/user-card"
 
 import s from "./profile.module.scss"
-
 
 export default function ProfilePage() {
 

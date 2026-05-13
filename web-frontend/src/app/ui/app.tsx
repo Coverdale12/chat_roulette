@@ -16,7 +16,7 @@ import { Navigate, Outlet, Routes, Route } from "react-router";
 
 
 // Авторизация токена
-import { useAuthInit } from "shared/api/hooks/useAuthInit";
+import { useAuthInit } from "shared/api";
 
 
 

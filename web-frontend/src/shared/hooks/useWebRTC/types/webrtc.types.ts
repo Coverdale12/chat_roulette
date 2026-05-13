@@ -1,18 +1,13 @@
-// Базовые типы для WebRTC сигналов
-export interface OfferSignal {
-  type: 'offer';
-  sdp: RTCSessionDescriptionInit;
+import type { Socket } from "socket.io-client";
+
+export interface UseWebRTCProps {
+  localStream: MediaStream | null;
+  remoteVideoRef: React.RefObject<HTMLVideoElement>;
+  socket?: Socket | null;
 }
 
-export interface AnswerSignal {
-  type: 'answer';
-  sdp: RTCSessionDescriptionInit;
+export interface SignalData {
+  type: 'offer' | 'answer' | 'candidate';
+  sdp?: RTCSessionDescriptionInit;
+  candidate?: RTCIceCandidateInit;
 }
-
-export interface CandidateSignal {
-  type: 'candidate';
-  candidate: RTCIceCandidateInit;
-}
-
-// Объединенный тип Signal
-export type Signal = OfferSignal | AnswerSignal | CandidateSignal;

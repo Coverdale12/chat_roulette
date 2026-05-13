@@ -1,5 +1,5 @@
 import { Title } from "shared/ui";
-import PersonalForm from "widgets/forms/personal";
+import {PersonalForm} from "widgets/forms";
 
 
 const PersonalOptions = () => {

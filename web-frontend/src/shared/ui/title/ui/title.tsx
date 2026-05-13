@@ -1,7 +1,7 @@
-import useCssClass from "shared/hooks/useCssClass";
-import {type TitleProps} from "../types/titleProps";
+import { useCssClass } from "shared/hooks";
+import { type TitleProps } from "../types/title.types";
 import s from "./title.module.scss"
-import type HeadingTagType from "shared/types/headingTagType";
+import type { HeadingTagType } from "shared/types";
 
 
 export default function Title({
@@ -11,8 +11,8 @@ export default function Title({
   weight = "700",
   textCase = "lower",
   size = 4,
-  className}: TitleProps) {
-  
+  className }: TitleProps) {
+
   const HeadingTagTitle = title as HeadingTagType; // переводим строку в HTML элемент
   const titleClasses = useCssClass([
     s.title,

@@ -1,6 +1,6 @@
 import { Title } from "shared/ui";
-import FontSwitcher from "features/fontSwitcher";
-import ThemeSwitcher from "features/themeSwitcher";
+import FontSwitcher from "features/font-switcher";
+import ThemeSwitcher from "features/theme-switcher";
 
 const CustomOptions = () => {
   return (

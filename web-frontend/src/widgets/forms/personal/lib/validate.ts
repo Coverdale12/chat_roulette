@@ -1,8 +1,4 @@
-import type { PersonalFormValues } from "../types/Personal.types";
-
-
-
-type ValidationErrors = Partial<Record<keyof PersonalFormValues, string>>;
+import type { PersonalFormValues, ValidationErrors } from "../types/personal.types";
 
 
 export const validate = (values: PersonalFormValues) => {

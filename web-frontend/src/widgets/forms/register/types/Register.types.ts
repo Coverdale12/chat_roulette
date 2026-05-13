@@ -7,8 +7,8 @@ export interface RegisterFormValues {
 
 export interface ServerError {
   field?: string;      // Поле, к которому относится ошибка (username, email, password)
-  message: string;     
-  code?: string;       
+  message: string;
+  code?: string;
 }
 
 export interface ServerErrorResponse {
@@ -16,3 +16,5 @@ export interface ServerErrorResponse {
   detail?: string;
   message?: string;
 }
+
+export type ValidationErrors = Partial<Record<keyof RegisterFormValues, string>>

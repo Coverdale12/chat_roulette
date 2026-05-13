@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ThemeContext } from './theme-context';
-import useLocalStorage from 'shared/hooks/useLocalStorage';
+import { useLocalStorage } from 'shared/hooks';
 
 const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [theme, setTheme] = useLocalStorage<string>('theme', "light");

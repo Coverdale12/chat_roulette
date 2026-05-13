@@ -1,1 +1,1 @@
-export {default} from "./BlockedProvider"
+export {default} from "./blocked-provider"

@@ -1,5 +1,5 @@
 import Chat from "features/chat"
-import { SocketProvider } from "shared/hooks/useSocket/context/SocketContext"
+import { SocketProvider } from "shared/hooks"
 
 
 export default function ChatPage() {

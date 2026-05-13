@@ -1,7 +1,7 @@
-import useCssClass from "shared/hooks/useCssClass";
-import {type ParagrapthProps} from "../types/paragrapthProps";
+import { useCssClass } from "shared/hooks";
+import { type ParagrapthProps } from "../types/paragrapth.types";
 import s from "./paragrapth.module.scss"
-import type HeadingTagType from "shared/types/headingTagType";
+import type { HeadingTagType } from "shared/types";
 
 
 export default function Paragrapth({
@@ -12,8 +12,8 @@ export default function Paragrapth({
   color = "dark",
   textCase = "lower",
   size = 2,
-  className}: ParagrapthProps) {
-  
+  className }: ParagrapthProps) {
+
   const HeadingTagTitle = paragrapth as HeadingTagType; // переводим строку в HTML элемент
   const titleClasses = useCssClass([
     s.title,

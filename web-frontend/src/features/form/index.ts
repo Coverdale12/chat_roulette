@@ -1,4 +1,4 @@
 export {useForm} from "./hooks/useForm"
 export {useFormWithQuery} from "./hooks/useFormWithQuery"
-export {Form} from "./ui/Form"
-export {handleServerErrors} from "./lib/validateServer"
+export {default} from "./ui/form"
+export {handleServerErrors} from "./lib/validate-server"

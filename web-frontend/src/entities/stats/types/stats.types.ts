@@ -1,5 +1,3 @@
-
-
 export interface RouletteStats {
   international: {
     totalOnline: number;

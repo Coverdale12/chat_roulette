@@ -1,4 +1,4 @@
-import { type RegisterFormValues } from "widgets/forms/register/types/Register.types";
+import { type RegisterFormValues } from "widgets/forms/register/types/register.types";
 
 
 export interface PersonalFormValues extends RegisterFormValues {
@@ -21,3 +21,5 @@ export interface ServerErrorResponse {
   detail?: string;
   message?: string;
 }
+
+export type ValidationErrors = Partial<Record<keyof PersonalFormValues, string>>

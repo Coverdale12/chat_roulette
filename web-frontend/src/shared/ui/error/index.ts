@@ -1,1 +1,1 @@
-export {default} from "./ui/ErrorComponent"
+export {default} from "./ui/error-component"

@@ -1,14 +1,16 @@
-// components/CameraView.tsx
-import { useCamera } from '../model/use-camera';
-import { Button, Entry } from 'shared/ui';
-import s from "./camera-view.module.scss";
-import useWebRTC from 'shared/hooks/useWebRTC';
-import { useSocket } from 'shared/hooks/useSocket';
+// React hooks
 import { useCallback, useEffect, useRef, useState } from 'react';
-import ChatOverlay from 'features/textChat';
-import ReportModal from 'features/reportModal/ui/ReportModal';
+// Custom hooks
+import { useWebRTC, useSocket } from 'shared/hooks';
+import { useCamera } from '../hooks/useCamera';
+import { useChatData } from 'app/providers';
+// UI
+import { Button, Entry } from 'shared/ui';
+import ChatOverlay from 'features/text-chat';
+import ReportModal from 'features/report-modal';
+import s from "./camera-view.module.scss";
 
-import { useChatData } from 'app/providers/chat-data-provider/ChatDataContext';
+
 
 
 const CameraView = () => {
@@ -19,7 +21,7 @@ const CameraView = () => {
   const [rouletteType, setRouletteType] = useState<"international" | "national">("international")
   // const [findType, setFindType] = useState(false)
 
-  const {chatData, setChatData} = useChatData();
+  const { chatData, setChatData } = useChatData();
 
   // Управление локальной камерой
   const {
@@ -68,7 +70,7 @@ const CameraView = () => {
       setRemoteVideoState("on")
       setChatData({ roomId, partnerId, partnerUserId });
 
-  
+
       if (partnerId && socket?.id) {
         setPartner(partnerId);
 
@@ -298,7 +300,7 @@ const CameraView = () => {
       />
 
 
-        
+
       <ReportModal isOpen={isModal} onClose={() => setModal(false)} />
     </div>
   );

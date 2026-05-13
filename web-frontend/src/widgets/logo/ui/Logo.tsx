@@ -1,4 +1,4 @@
-import s from "./Logo.module.scss"
+import s from "./logo.module.scss"
 import { Link } from "react-router"
 
 
