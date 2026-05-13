@@ -1,6 +1,6 @@
 import { type ChangeEvent } from "react";
 import { themeList } from "../model/theme";
-import { useTheme } from "app/providers/ThemeProvider/ThemeContext";
+import { useTheme } from "app/providers/theme-provider/theme-context";
 import { Entry } from "shared/ui";
 import type { HTMLFormElement } from "shared/ui/entry/Entry.types";
 import s from "./ThemeSwitcher.module.scss"

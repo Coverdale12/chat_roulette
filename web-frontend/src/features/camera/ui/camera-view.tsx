@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatOverlay from 'features/textChat';
 import ReportModal from 'features/reportModal/ui/ReportModal';
 
-import { useChatData } from 'app/providers/ChatDataProvider/ChatDataContext';
+import { useChatData } from 'app/providers/chat-data-provider/ChatDataContext';
 
 
 const CameraView = () => {

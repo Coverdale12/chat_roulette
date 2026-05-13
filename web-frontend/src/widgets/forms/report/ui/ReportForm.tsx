@@ -12,7 +12,7 @@ import { reports } from "../model/report";
 import { type ReportFormValues } from "../types/ReportFormValues.types";
 import s from "./ReportForm.module.scss"
 import { postData } from "shared/api";
-import { useChatData } from "app/providers/ChatDataProvider/ChatDataContext";
+import { useChatData } from "app/providers/chat-data-provider/ChatDataContext";
 import { useState } from "react";
 
 

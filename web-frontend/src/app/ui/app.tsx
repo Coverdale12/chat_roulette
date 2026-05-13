@@ -12,13 +12,12 @@ import Header from "widgets/header"
 
 
 // React-Router
-import { Navigate, Outlet } from "react-router";
-import { Routes, Route } from "react-router";
+import { Navigate, Outlet, Routes, Route } from "react-router";
 
 
 // Авторизация токена
 import { useAuthInit } from "shared/api/hooks/useAuthInit";
-import { StatsPage } from "pages";
+
 
 
 
@@ -34,7 +33,8 @@ export default function App() {
     AuthPage,
     LogoutPage,
     RegisterPage,
-    BlockPage
+    BlockPage, 
+    StatsPage
   } = Pages
 
   useAuthInit();

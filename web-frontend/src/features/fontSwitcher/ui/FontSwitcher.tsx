@@ -1,6 +1,6 @@
 import { type ChangeEvent } from "react";
 import { fontsList } from "../model/fonts";
-import { useFont } from "app/providers/FontProvider/FontContext";
+import { useFont } from "app/providers/font-provider/FontContext";
 import { Entry } from "shared/ui";
 import type { HTMLFormElement } from "shared/ui/entry/Entry.types";
 import s from "./FontSwitcher.module.scss"
