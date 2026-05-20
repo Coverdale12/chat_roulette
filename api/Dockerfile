@@ -5,7 +5,7 @@ WORKDIR /app
 
 # Копируем package.json и устанавливаем зависимости
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm install --only=production
 
 # Финальный образ
 FROM node:22-slim
@@ -21,9 +21,6 @@ COPY --from=builder /app/node_modules ./node_modules
 # Копируем код приложения
 COPY . .
 
-# Создаём непривилегированного пользователя
-RUN useradd -m -u 1000 nodeuser && chown -R nodeuser:nodeuser /app
-USER nodeuser
 
 # Открываем порт
 EXPOSE 3000
