@@ -1,4 +1,4 @@
-import  type { RegisterFormValues, ValidationErrors } from "../types/register.types";
+import  type { RegisterFormValues, ValidationErrors } from "../types/Register.types";
 
 
 export const validate = (values: RegisterFormValues) => {

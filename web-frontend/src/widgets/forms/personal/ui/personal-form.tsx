@@ -2,7 +2,7 @@ import Form, { useFormWithQuery, handleServerErrors } from "features/form";
 
 import { Entry, Button, SuccessComponent } from "shared/ui"
 
-import type { PersonalFormValues } from "../types/personal.types";
+import type { PersonalFormValues } from "../types/Personal.types";
 
 import s from "./personal-form.module.scss"
 

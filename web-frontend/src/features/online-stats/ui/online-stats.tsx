@@ -4,8 +4,9 @@ import { useOnlineStats } from '../hooks/useOnlineStats';
 
 import s from "./online-stats.module.scss"
 
+import { UserCount } from './user-count';
 
-const OnlineStats: React.FC<{socket: any}> = ({
+const OnlineStats: React.FC<{ socket: any }> = ({
   socket,
 }) => {
   const {
@@ -35,7 +36,7 @@ const OnlineStats: React.FC<{socket: any}> = ({
           </span>
         </Title>
       </div>
-
+      {/* Рулетки */}
       <div className={s.stats__grid}>
         {/* Международная рулетка */}
         <div className={s.stats__card}>
@@ -73,6 +74,10 @@ const OnlineStats: React.FC<{socket: any}> = ({
           </Paragrapth>
         </div>
       </div>
+
+
+      {/* Статистика для админа */}
+      <UserCount />
     </div>
   );
 };

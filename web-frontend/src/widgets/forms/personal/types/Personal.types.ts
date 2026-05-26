@@ -1,4 +1,4 @@
-import { type RegisterFormValues } from "widgets/forms/register/types/register.types";
+import { type RegisterFormValues } from "widgets/forms/register/types/Register.types";
 
 
 export interface PersonalFormValues extends RegisterFormValues {

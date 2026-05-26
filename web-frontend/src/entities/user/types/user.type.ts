@@ -4,4 +4,9 @@ export interface User{
   email: string | "";
   date_joined: string;
   gender?: string;
+  profile: Profile;
+}
+
+export interface Profile {
+  is_blocked: boolean
 }

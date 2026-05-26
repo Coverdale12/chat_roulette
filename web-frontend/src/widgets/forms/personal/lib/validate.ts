@@ -1,4 +1,4 @@
-import type { PersonalFormValues, ValidationErrors } from "../types/personal.types";
+import type { PersonalFormValues, ValidationErrors } from "../types/Personal.types";
 
 
 export const validate = (values: PersonalFormValues) => {

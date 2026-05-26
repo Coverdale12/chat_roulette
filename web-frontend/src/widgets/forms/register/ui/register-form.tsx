@@ -7,7 +7,7 @@ import { IsAuth } from "widgets/is-auth";
 
 
 import { validate } from "../lib/validate";
-import type { RegisterFormValues } from "../types/register.types";
+import type { RegisterFormValues } from "../types/Register.types";
 
 import s from "./register-form.module.scss"
 
