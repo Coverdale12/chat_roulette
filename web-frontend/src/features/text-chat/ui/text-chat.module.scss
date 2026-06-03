@@ -1,8 +1,8 @@
-@use "sass/abstracts/abstracts"as *;
+@use "sass/abstracts/abstracts" as *;
 
 .chat {
 
-  border-radius: 12px;
+  border-radius: rem(12px);
   color: $text-primary;
   // border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
@@ -11,9 +11,20 @@
   z-index: 100;
   box-shadow: 0 8px 32px $bg-overlay;
 
-  &__file-reader{
+  &__title {
+    margin: 0;
+    font-size: rem(30px);
+
+    @media screen and (width < rem(800px)) {
+      font-size: 1.2rem;
+    }
+
+  }
+
+  &__file-reader {
     @include visually-hidden;
   }
+
   &__header {
     padding: 12px 16px;
     border-bottom: 1px solid adjusten($border-primary, 80%);
@@ -21,10 +32,6 @@
     justify-content: space-between;
     align-items: center;
 
-    h3 {
-      margin: 0;
-      font-size: rem(30px);
-    }
   }
 
 
@@ -37,28 +44,31 @@
     gap: 8px;
 
     //Hide scrollbar
-    ::-webkit-scrollbar{
+    ::-webkit-scrollbar {
       display: none;
     }
+
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
   &__empty {
-    @include flexible(row,center, center);
+    @include flexible(row, center, center);
     height: 100%;
     width: 100%;
     font-size: rem(30px);
     padding: 20px;
   }
-  &__file{
 
-    &--name{
+  &__file {
+
+    &--name {
       display: flex;
       align-items: start;
       width: 100%;
     }
-    @mixin down-button{
+
+    @mixin down-button {
       font-size: 1rem;
       margin-block: 0.2rem;
       background-color: $bg-primary;
@@ -66,10 +76,10 @@
       @include hoverEffect(color, $text-inverse)
     }
 
-    &--download{
+    &--download {
       @include down-button;
-      
-      &-you{
+
+      &-you {
         @include down-button;
         background-color: $bg-secondary;
         color: $text-inverse;
@@ -177,11 +187,15 @@
   }
 
   &__form {
-    padding: 12px;
+    padding: rem(12px);
     border-top: 1px solid adjusten($border-primary, 80%);
     display: flex;
     gap: 8px;
 
+    @media screen and (width < rem(800px)) {
+      font-size: 1rem;
+      padding: rem(7px);
+    }
     input {
       flex: 1;
       padding: rem(10px) rem(14px);
@@ -208,10 +222,15 @@
         opacity: 0.5;
         cursor: not-allowed;
       }
+      @media screen and (width < rem(800px)) {
+        font-size: 1rem;
+        padding: rem(7px) rem(5px);
+        width: 100%;
+      }
     }
   }
 
-  @mixin send{
+  @mixin send {
     width: rem(60px);
     height: rem(60px);
     border-radius: 50%;
@@ -225,6 +244,7 @@
     justify-content: center;
     transition: background 0.2s;
   }
+
   &__send {
     width: rem(60px);
     height: rem(60px);
@@ -249,14 +269,15 @@
     }
 
     &--disabled {
-      
+
       @include send;
       transition-duration: $transition-duration-button;
       opacity: 0.5;
     }
   }
-  &__file{
-    p{
+
+  &__file {
+    p {
       text-align: left;
     }
   }
@@ -274,4 +295,3 @@
     transform: scale(1);
   }
 }
-

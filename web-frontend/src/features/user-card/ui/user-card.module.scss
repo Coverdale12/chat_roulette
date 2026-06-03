@@ -1,15 +1,55 @@
-@use "sass/abstracts/abstracts"as *;
+@use "sass/abstracts/abstracts" as *;
 
 
 
-.card{
+.card {
+  position: relative;
   max-width: rem(300px);
   width: 100%;
   gap: 0.5rem;
   @include flexible(column, center, center);
-  &__avatar{
+
+  &__avatar {
     width: 10rem;
     border: 1px solid $border-primary;
     border-radius: 50%;
+    grid-area: avatar;
+  }
+
+  &__title {
+    grid-area: title;
+  }
+
+  &__role {
+    grid-area: role;
+  }
+
+  &__button {
+    grid-area: button;
+  }
+
+  @media screen and (width < rem(800px)) {
+    display: grid;
+    grid-template-areas:
+      "avatar title title"
+      "avatar role role"
+      "avatar button button"
+      "list list list " 
+    ;
+    grid-template-columns: rem(120px) 1fr;
+    justify-content: stretch;
+    max-width: 100%;
+    align-content: start;
+    align-items: stretch;
+    &__title, &__role {
+      text-align: left;
+    }
+    &__avatar {
+      display: block;
+      width: rem(120px);
+      height: rem(120px);
+      border: 1px solid $border-primary;
+      border-radius: 50%;
+    }
   }
 }

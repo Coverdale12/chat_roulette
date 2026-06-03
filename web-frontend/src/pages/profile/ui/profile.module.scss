@@ -5,6 +5,7 @@
 }
 
 .section {
+  position: relative;
   margin-top: 2rem;
   width: 100%;
   gap: 1rem;
@@ -17,4 +18,9 @@
     @include flexible(column);
   }
 
+
+  @media screen and (width < rem(800px)) {
+    @include flexible(column);
+    padding-inline: 0;
+  }
 }

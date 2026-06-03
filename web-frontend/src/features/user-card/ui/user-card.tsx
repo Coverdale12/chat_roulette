@@ -62,15 +62,15 @@ const Card: React.FC<CardProps> = ({
   return (
     <article className={s.card}>
       <Avatar />
-      <Title title="h1" size={3}>
+      <Title title="h1" size={3} className={s.card__title}>
         {username}
       </Title>
       {/* Роль пользователя */}
-      <Paragrapth size={2}>
-        {role}
+      <Paragrapth size={2} className={s.card__role}>
+        {username == "admin" ? "Администратор" : role}
       </Paragrapth>
       <ListMenu items={listElementArray} />
-      {isLogin && <Button href="/login" >Войти в аккаунт</Button>}
+      {isLogin && <Button href="/login" className={s.card__button} >Войти в аккаунт</Button>}
       {isRegister && <Button href="/register" >Создать аккаунт</Button>}
       {isLogout && <Button href="/logout" >Выйти с аккаунта</Button>}
     </article>

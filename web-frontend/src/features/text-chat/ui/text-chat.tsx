@@ -133,7 +133,7 @@ const ChatOverlay = ({
     <div className={s.chat}>
       {/* Заголовок */}
       <div className={s.chat__header}>
-        <h3>Чат с собеседником  💬</h3>
+        <h3 className={s.chat__title}>Чат с собеседником  💬</h3>
       </div>
 
       {/* Сообщения */}

@@ -3,6 +3,14 @@
 
 
 .list{
+  grid-area: list;
   width: 100%;
   @include flexible(column);
+  
+
+  @media screen and (width < rem(800px)) {
+    
+    
+
+  }
 }
