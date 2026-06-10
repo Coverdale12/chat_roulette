@@ -1,0 +1,7 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+
+.text{
+  @include visually-hidden();
+}

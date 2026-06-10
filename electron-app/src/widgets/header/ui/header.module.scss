@@ -1,0 +1,22 @@
+@use "sass/abstracts/abstracts"as *;
+
+.header {
+  color: $text-inverse;
+  background-color: $bg-secondary;
+  padding: rhythm(1.5);
+  font-size: rem(1rem);
+  @include flexible($just-cont: space-between);
+
+  &__wrapper {
+    width: 100%;
+    @include flexible(row, space-between, center);
+    color: $text-inverse;
+    margin-inline: 0.5rem;
+  }
+
+  &__logo {
+    color: $text-inverse;
+    text-decoration: none;
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,277 @@
+@use "sass/abstracts/abstracts"as *;
+
+.chat {
+
+  border-radius: 12px;
+  color: $text-primary;
+  // border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  // backdrop-filter: blur(10px);
+  z-index: 100;
+  box-shadow: 0 8px 32px $bg-overlay;
+
+  &__file-reader{
+    @include visually-hidden;
+  }
+  &__header {
+    padding: 12px 16px;
+    border-bottom: 1px solid adjusten($border-primary, 80%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+      font-size: rem(30px);
+    }
+  }
+
+
+  &__messages {
+    height: rem(400px);
+    overflow-y: scroll;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    //Hide scrollbar
+    ::-webkit-scrollbar{
+      display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  &__empty {
+    @include flexible(row,center, center);
+    height: 100%;
+    width: 100%;
+    font-size: rem(30px);
+    padding: 20px;
+  }
+  &__file{
+
+    &--name{
+      display: flex;
+      align-items: start;
+      width: 100%;
+    }
+    @mixin down-button{
+      font-size: 1rem;
+      margin-block: 0.2rem;
+      background-color: $bg-primary;
+      color: $text-tertiary;
+      @include hoverEffect(color, $text-inverse)
+    }
+
+    &--download{
+      @include down-button;
+      
+      &-you{
+        @include down-button;
+        background-color: $bg-secondary;
+        color: $text-inverse;
+      }
+    }
+  }
+
+  @mixin message {
+    display: flex;
+    width: 100%;
+  }
+
+  &__message {
+    @include message;
+
+    &--you {
+      @include message;
+      justify-content: right;
+    }
+
+    &--own {
+      justify-content: flex-end;
+    }
+
+    &--typing {
+      .chat__bubble {
+        background: adjusten($bg-overlay, 20%);
+      }
+    }
+
+  }
+
+  @mixin bubble {
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+    padding: 8px 12px;
+    color: $text-inverse;
+    font-weight: 600;
+    background: $bg-secondary;
+    border-radius: 12px;
+    position: relative;
+    border: $border-primary 1px solid;
+
+  }
+
+  &__bubble {
+    @include bubble;
+
+
+    &--you {
+      @include bubble;
+      align-items: end;
+      color: $text-primary;
+      background: $bg-primary;
+    }
+
+    .chat__message--own & {
+      background: #4f46e5;
+      border-bottom-right-radius: 4px;
+    }
+
+    &:not(.chat__message--own) & {
+      border-bottom-left-radius: 4px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+  }
+
+  &__time {
+    display: flex;
+    width: 100%;
+    font-size: rem(14px);
+    margin-top: 4px;
+    font-weight: 300;
+    text-align: right;
+  }
+
+  &__dots {
+    display: flex;
+    gap: rem(3px);
+    padding: rem(4px) 0;
+    background: $bg-secondary;
+
+    span {
+      width: 6px;
+      height: 6px;
+      background: $bg-primary;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+
+      &:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+
+      &:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+    }
+  }
+
+  &__form {
+    padding: 12px;
+    border-top: 1px solid adjusten($border-primary, 80%);
+    display: flex;
+    gap: 8px;
+
+    input {
+      flex: 1;
+      padding: rem(10px) rem(14px);
+      border: 1px solid adjusten($border-primary, 20%);
+      border-radius: rem(20px);
+      background: rgba(255, 255, 255, 0.1);
+      font-size: rem(20px);
+      outline: none;
+      transition-duration: $transition-duration-button;
+      border-color: $border-focus;
+      outline: 1px solid $border-secondary;
+
+      &::placeholder {
+        color: $text-secondary;
+      }
+
+      &:focus {
+        outline-color: $border-focus;
+      }
+
+
+      &:disabled {
+        transition-duration: $transition-duration-button;
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  @mixin send{
+    width: rem(60px);
+    height: rem(60px);
+    border-radius: 50%;
+    color: $text-inverse;
+    background: $bg-secondary;
+    border: none;
+    font-size: rem(32px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  &__send {
+    width: rem(60px);
+    height: rem(60px);
+    border-radius: 50%;
+    color: $text-inverse;
+    background: $bg-secondary;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition-duration: $transition-duration-button;
+
+    &:hover:not(:disabled) {
+
+      background: $bg-secondary;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &--disabled {
+      
+      @include send;
+      transition-duration: $transition-duration-button;
+      opacity: 0.5;
+    }
+  }
+  &__file{
+    p{
+      text-align: left;
+    }
+  }
+}
+
+@keyframes bounce {
+
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+
+  40% {
+    transform: scale(1);
+  }
+}
+

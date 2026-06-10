@@ -1,0 +1,32 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+@keyframes spawn-text {
+  0%{
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  100%{
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.section{
+  margin-block: auto;
+}
+.title{
+  color: $text-tertiary;
+  font-size: 4rem;
+  animation: spawn-text 0.4s ease-in forwards;
+  &--min{
+    color: $text-tertiary;
+    font-size: 2rem;
+    animation: spawn-text 0.6s ease-in forwards;
+  }
+}
+.button{
+  margin-inline: auto;
+  margin-top: 1.4rem;
+  animation: spawn-text 0.7s ease-in forwards;
+}

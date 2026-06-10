@@ -1,0 +1,139 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: $bg-overlay;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.modal {
+  background: $bg-primary;
+  border-radius: rem(12px);
+  box-shadow: 0 rem(20px) rem(25px) rem(-5px) rgba(0, 0, 0, 0.1),
+              0 rem(10px) rem(10px) rem(-5px) rgba(0, 0, 0, 0.04);
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease-out;
+  overflow: hidden;
+  max-width: 40rem;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: rem(16px) rem(20px);
+  border-bottom: 1px solid $bg-primary;
+  background: $bg-primary;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: rem(24px);
+  cursor: pointer;
+  color: $text-primary;
+  padding: rem(4px);
+  line-height: 1;
+  width: rem(32px);
+  height: rem(32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: rem(6px);
+  transition: all 0.2s;
+  @include hoverEffect(background-color, $bg-primary);
+  @include hoverEffect(color, $text-primary);
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.body {
+  padding: rem(20px);
+  overflow-y: auto;
+  flex: 1;
+
+  // Стилизация скроллбара
+  &::-webkit-scrollbar {
+    width: rem(8px);
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $bg-primary;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $bg-primary;
+    border-radius: 4px;
+
+    &:hover {
+      background: $bg-primary;
+    }
+  }
+}
+
+// Анимации
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(rem(-30px));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+// Мобильная адаптация
+@media (max-width: rem(680px)) {
+  .modal {
+    width: 90vw !important;
+    max-height: 85vh;
+    border-radius: rem(16px);
+    margin: rem(16px);
+  }
+
+  .header {
+    padding: rem(14px) rem(16px);
+  }
+
+  .body {
+    padding: rem(16px);
+  }
+
+  .title {
+    font-size: 1.125rem;
+  }
+}

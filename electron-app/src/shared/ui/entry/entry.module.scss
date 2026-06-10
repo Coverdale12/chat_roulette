@@ -1,0 +1,140 @@
+@use "sass/abstracts/abstracts" as *;
+
+/* shared/ui/Entry/Entry.module.css */
+.entryContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: $text-primary;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 0.25rem;
+}
+
+.input {
+  padding: 0.625rem;
+  border: 1px solid $border-primary;
+  border-radius: 0.375rem;
+  background-color: $bg-primary;
+  color: $text-primary;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+  font-family: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+}
+
+.select {
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid $border-primary;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  background-color: $bg-primary;
+  cursor: pointer;
+  color: $text-primary;
+  &:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+  }
+
+  &:disabled {
+    background-color: #edf2f7;
+    cursor: not-allowed;
+  }
+
+  option {
+    padding: 0.5rem;
+
+    &:disabled {
+      color: #a0aec0;
+    }
+  }
+}
+
+.inputError {
+  border-color: #ef4444;
+
+  &:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  }
+}
+
+
+.errorMessage {
+  font-size: 0.75rem;
+  color: #ef4444;
+}
+
+.radioGroup {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.radioInput {
+  margin-right: 0.5rem;
+  
+  accent-color: $text-primary;
+  cursor: pointer;
+  
+  
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.radioText {
+  font-size: 0.9rem;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.checkboxInput {
+  margin-right: 0.5rem;
+  cursor: pointer;
+  width: 1rem;
+  height: 1rem;
+  
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.checkboxText {
+  font-size: 0.9rem;
+}

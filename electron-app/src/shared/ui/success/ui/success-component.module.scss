@@ -1,0 +1,9 @@
+@use "sass/abstracts/abstracts"as *;
+
+
+.success{
+  text-align: center;
+  font-weight: 600;
+  color: $status-success-text;
+  animation: spawn-element 0.5s ease-in forwards;
+}
