@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { server } from './src/app.js';
 import { initializeSocket } from './src/socket/index.js';
 import { PORT, HOST } from './src/config/config.js';
