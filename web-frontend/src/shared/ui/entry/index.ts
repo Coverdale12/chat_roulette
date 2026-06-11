@@ -1,2 +1,2 @@
 export {default} from "./Entry";
-export * from "./entry.types"
+export * from "./Entry.types"

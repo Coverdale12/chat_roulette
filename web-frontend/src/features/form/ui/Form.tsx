@@ -1,6 +1,6 @@
 // features/form/components/Form/Form.tsx
 import {type FormProps } from '../types/form.types';
-import s from './form.module.scss';
+import s from './Form.module.scss';
 
 
 const Form: React.FC<FormProps> = ({

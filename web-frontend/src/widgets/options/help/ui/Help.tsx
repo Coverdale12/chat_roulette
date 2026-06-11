@@ -1,5 +1,5 @@
 import { Paragrapth, Title } from "shared/ui";
-import s from "./help.module.scss"
+import s from "./Help.module.scss"
 
 const HelpOptions = () => {
   return (

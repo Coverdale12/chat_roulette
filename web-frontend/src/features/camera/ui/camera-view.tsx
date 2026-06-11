@@ -1,11 +1,11 @@
 // React hooks
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 // Custom hooks
 import { useWebRTC, useSocket } from 'shared/hooks';
 import { useCamera } from '../hooks/useCamera';
 import { useChatData } from 'app/providers';
 // UI
-import { Button, Entry } from 'shared/ui';
+import { Button, Entry, type HTMLFormElement } from 'shared/ui';
 import ChatOverlay from 'features/text-chat';
 import ReportModal from 'features/report-modal';
 import s from "./camera-view.module.scss";
@@ -185,6 +185,12 @@ const CameraView = () => {
   }, [stopCamera, status, replaceLocalStream]);
 
 
+  // Функция обработчик события change на поле Entry
+  const handleOnChange = (e: ChangeEvent<HTMLFormElement>) => {
+    const value = e.target.value as "international" | "national"
+    setRouletteType(value)
+  }
+
   return (
     <div className={s.camera}>
       <div className={s.camera__container}>
@@ -275,10 +281,7 @@ const CameraView = () => {
           name="rouletteType"
           label="Тип поиска:"
           value={rouletteType}
-          onChange={e => {
-            const value = e.target.value as "international" | "national"
-            setRouletteType(value)
-          }}
+          onChange={handleOnChange}
           type="select"
           options={[
             { value: "international", label: "Международный" },

@@ -1,5 +1,8 @@
 export { default as Button } from "./button"
 
+
+export type {EntryProps } from "./entry"
+
 export { default as Entry } from "./entry"
 export * from "./entry"
 export { default as ErrorComponent } from "./error"

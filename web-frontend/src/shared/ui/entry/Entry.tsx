@@ -1,5 +1,5 @@
-import styles from './entry.module.scss';
-import { type EntryProps } from './entry.types';
+import styles from './Entry.module.scss';
+import { type EntryProps } from './Entry.types';
 import { useCssClass } from 'shared/hooks';
 
 
