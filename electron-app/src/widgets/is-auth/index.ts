@@ -1,1 +1,0 @@
-export {default as IsAuth} from "./ui/is-auth";

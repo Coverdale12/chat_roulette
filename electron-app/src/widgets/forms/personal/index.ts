@@ -1,1 +1,0 @@
-export {PersonalForm} from "./ui/personal-form"

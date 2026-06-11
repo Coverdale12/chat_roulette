@@ -1,8 +1,0 @@
-@use "sass/abstracts/abstracts"as *;
-
-
-
-.list{
-  width: 100%;
-  @include flexible(column);
-}

@@ -1,8 +1,0 @@
-@use "sass/abstracts/abstracts"as *;
-
-.paragrapth{
-  @include flexible(column, center, center);
-  row-gap: 1rem;
-  text-align: center;
-  margin-top: 1rem;
-}

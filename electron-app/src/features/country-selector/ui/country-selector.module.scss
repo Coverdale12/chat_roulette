@@ -1,7 +1,0 @@
-@use "sass/abstracts/abstracts"as *;
-
-.selector{
-  width: 100%;
-  @include flexible(row, center, end);
-  column-gap: 1rem;
-}

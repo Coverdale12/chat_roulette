@@ -1,1 +1,0 @@
-export type { default as HeadingTagType } from "./heading-tag-type";

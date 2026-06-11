@@ -1,1 +1,0 @@
-export {apiUrl, apiAuthUrl} from "./api-url"

@@ -1,11 +1,18 @@
+# auth_api/settings.py
 import os
 from pathlib import Path
 from datetime import timedelta
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = 'django-insecure-e463^$nk#vq+vb+x-b&4(+ar-qd438ad9gh+s(mvxve=))&^wh'
-DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+# 🔥 Безопасность: берем секретный ключ из переменных окружения
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-e463^$nk#vq+vb+x-b&4(+ar-qd438ad9gh+s(mvxve=))&^wh')
+
+# 🔥 Режим отладки из окружения
+DEBUG = os.environ.get('DEBUG', '1') == '1'
+
+# 🔥 Разрешенные хосты
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,django').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -21,11 +28,11 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # должен быть первым
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',  # CSRF защита
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -51,10 +58,11 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'auth_api.wsgi.application'
 
+# 🔥 База данных - путь для Docker
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DB_PATH', BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -70,33 +78,39 @@ TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
 USE_TZ = True
 
+# 🔥 Статика для production
 STATIC_URL = 'static/'
+STATIC_ROOT = os.environ.get('STATIC_ROOT', BASE_DIR / 'staticfiles')
+MEDIA_URL = 'media/'
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# CORS настройки
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:4173",  # React приложение Production
-    "http://localhost:5173",  # React приложение Dev
-    "http://127.0.0.1:3000",  # Node JS Сервер
-]
-CORS_ALLOW_CREDENTIALS = True  # Разрешаем куки
+# 🔥 CORS настройки - из окружения
+CORS_ALLOWED_ORIGINS = os.environ.get(
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:4173,http://localhost:5173,http://localhost:3000'
+).split(',')
+CORS_ALLOW_CREDENTIALS = True
 
-# CSRF настройки
-CSRF_COOKIE_HTTPONLY = False  # React должен читать CSRF токен
+# 🔥 CSRF настройки
+CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:4173",  # React приложение Production
-    "http://localhost:5173",  # React приложение Dev
-    "http://127.0.0.1:3000",  # Node JS Сервер
-]
-CSRF_USE_SESSIONS = False  # Храним CSRF в куках
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    'CSRF_TRUSTED_ORIGINS',
+    'http://localhost:4173,http://localhost:5173,http://localhost:3000'
+).split(',')
+CSRF_USE_SESSIONS = False
 
 # REST Framework настройки
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',  # Сессионная авторизация
+        'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
     ],
 }
+
+# 🔥 Healthcheck эндпоинт (опционально)
+# Добавьте в urls.py: path('health/', lambda request: JsonResponse({'status': 'ok'}))

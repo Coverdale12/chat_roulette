@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Django API
+  django:
+    build: ./django-api/auth_api
+    container_name: django-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./django-api/auth_api:/app
+    user: root
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=django-insecure-e463^$nk#vq+vb+x-b&4(+ar-qd438ad9gh+s(mvxve=))&^wh
+    networks:
+      - chat-network
+
+  # Node.js Server
+  node-server:
+    build: ./api
+    container_name: node-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DJANGO_API_URL=http://django:8000
+    networks:
+      - chat-network
+    depends_on:
+      - django
+
+  # React Client
+  react-client:
+    build: ./web-frontend
+    container_name: react-app
+    restart: unless-stopped
+    ports:
+      - "4173:80"
+    networks:
+      - chat-network
+    depends_on:
+      - django
+      - node-server
+
+networks:
+  chat-network:
+    driver: bridge

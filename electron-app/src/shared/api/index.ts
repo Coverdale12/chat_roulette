@@ -1,6 +1,0 @@
-export { useAuthInit } from "./hooks/useAuthInit"
-export { ApiError } from "./lib/api-error"
-export type {NominatimReverseResponse} from "./types/coords.types"
-export { getCSRFToken, login, register, logout } from "./lib/auth-api"
-export { getData, postData, putData, deleteData } from "./lib/fetch-data"
-export {fetchCountryByCoords} from "./lib/fetch-country-by-coords/fetch-country-by-coords" 

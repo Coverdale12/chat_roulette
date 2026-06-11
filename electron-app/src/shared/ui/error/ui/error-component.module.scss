@@ -1,8 +1,0 @@
-@use "sass/abstracts/abstracts"as *;
-
-
-.error{
-  text-align: center;
-  color: $status-error-text;
-  animation: spawn-element 1s ease-in forwards;
-}
