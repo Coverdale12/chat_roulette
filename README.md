@@ -41,4 +41,6 @@ docker exec -it django-app python manage.py createsuperuser
 
 ```
 
-# Далее в браузере открываем http://localhost:4173
+### Далее в браузере открываем http://localhost:4173 и наслаждаемся сервисом :)
+
+### Данный дипломный проект разработал студент МПК ТИУ 
