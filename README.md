@@ -1,11 +1,5 @@
 # 🎲 Чат рулетка
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Django](https://img.shields.io/badge/Django-5.0-green.svg)](https://www.djangoproject.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-20-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
-[![Docker](https://img.shields.io/badge/Docker-✔-blue.svg)](https://www.docker.com/)
-
 ## 📖 О проекте
 
 **Чат рулетка** - это современный анонимный видеочат, который случайным образом соединяет пользователей со всего мира для интересного общения. Данный проект разрабатывался в рамках дипломного задания.
@@ -45,4 +39,6 @@ docker-compose up -d --build
 # 3. Создать суперпользователя
 docker exec -it django-app python manage.py createsuperuser
 
-# 4. В браузере открываем http://localhost:4173
+```
+
+# Далее в браузере открываем http://localhost:4173
